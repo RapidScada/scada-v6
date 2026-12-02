@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright 2026 Rapid Software LLC
  * 
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,119 +16,88 @@
  * 
  * Product  : Rapid SCADA
  * Module   : ScadaWebCommon
- * Summary  : Represents a one page of the list
+ * Summary  : Provides static members for a paginated list
  * 
  * Author   : Mikhail Shiryaev
- * Created  : 2022
- * Modified : 2025
+ * Created  : 2026
+ * Modified : 2026
  */
 
 namespace Scada.Web.Components
 {
     /// <summary>
-    /// Represents a one page of a list.
-    /// <para>Представляет одну страницу списка.</para>
+    /// Provides static members for a paginated list.
+    /// <para>Предоставляет статические члены для страничного списка.</para>
     /// </summary>
-    public class PaginatedList<T> : List<T>
+    public static class PaginatedList
     {
         /// <summary>
         /// The default page size.
         /// </summary>
         public const int DefaultPageSize = 10;
+        /// <summary>
+        /// The maximum allowed number of items per page.
+        /// </summary>
+        public const int MaxPageSize = 1000;
 
 
         /// <summary>
-        /// Initializes a new instance of the class.
+        /// Checks that the page size is within the allowed range.
         /// </summary>
-        public PaginatedList()
-            : this(DefaultPageSize)
+        public static bool IsValidPageSize(int pageSize)
         {
+            return 0 < pageSize && pageSize <= MaxPageSize;
         }
 
         /// <summary>
-        /// Initializes a new instance of the class.
+        /// Returns the page size clamped to the allowed range.
         /// </summary>
-        public PaginatedList(int pageSize)
-            : base(pageSize)
+        public static int NormalizePageSize(int pageSize)
         {
-            if (pageSize <= 0)
-                throw new ArgumentException("Page size must be positive.", nameof(pageSize));
-
-            PageSize = pageSize;
-            PageIndex = 0;
-            PageCount = 0;
-            TotalItems = 0;
+            return pageSize <= 0 ? DefaultPageSize : Math.Min(pageSize, MaxPageSize);
         }
 
-
         /// <summary>
-        /// Gets the page size.
+        /// Calculates the number of pages required to display the specified number of items.
         /// </summary>
-        public int PageSize { get; }
-
-        /// <summary>
-        /// Gets the index of the current page.
-        /// </summary>
-        public int PageIndex { get; private set; }
-
-        /// <summary>
-        /// Gets the total number of pages.
-        /// </summary>
-        public int PageCount { get; private set; }
-
-        /// <summary>
-        /// Gets the total number of items.
-        /// </summary>
-        public int TotalItems { get; private set; }
-
-
-        /// <summary>
-        /// Calculates the page count.
-        /// </summary>
-        private int CalculatePageCount(int itemCount)
+        public static int GetPageCount(int totalItems, int pageSize)
         {
-            return (int)Math.Ceiling(itemCount / (double)PageSize);
+            ArgumentOutOfRangeException.ThrowIfNegative(totalItems);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+
+            return totalItems / pageSize + (totalItems % pageSize > 0 ? 1 : 0);
         }
 
         /// <summary>
         /// Keeps the index unchanged or adjusts it according to the number of pages.
         /// </summary>
-        private static int FixPageIndex(int pageIndex, int pageCount)
+        public static int FixPageIndex(int pageIndex, int pageCount)
         {
             return pageCount > 0 ? Math.Clamp(pageIndex, 0, pageCount - 1) : 0;
         }
 
         /// <summary>
-        /// Populates the list with the items of the specified page.
+        /// Creates and populates a paginated list from the list, normalizing the page size.
         /// </summary>
-        public void Fill(List<T> source, int pageIndex)
+        public static PaginatedList<T> Create<T>(List<T> source, int pageIndex, int pageSize = DefaultPageSize)
         {
-            ArgumentNullException.ThrowIfNull(source, nameof(source));
-            TotalItems = source.Count;
-            PageCount = CalculatePageCount(TotalItems);
-            PageIndex = FixPageIndex(pageIndex, PageCount);
+            ArgumentNullException.ThrowIfNull(source);
 
-            int startIndex = PageIndex * PageSize;
-            int endIndex = Math.Min(startIndex + PageSize, TotalItems);
-
-            for (int i = startIndex; i < endIndex; i++)
-            {
-                Add(source[i]);
-            }
+            PaginatedList<T> list = new(NormalizePageSize(pageSize));
+            list.Fill(source, pageIndex);
+            return list;
         }
 
         /// <summary>
-        /// Populates the list with the items of the specified page.
+        /// Creates and populates a paginated list from the query, normalizing the page size.
         /// </summary>
-        public void Fill(IQueryable<T> source, int pageIndex)
+        public static PaginatedList<T> Create<T>(IQueryable<T> source, int pageIndex, int pageSize = DefaultPageSize)
         {
-            ArgumentNullException.ThrowIfNull(source, nameof(source));
-            TotalItems = source.Count();
-            PageCount = CalculatePageCount(TotalItems);
-            PageIndex = FixPageIndex(pageIndex, PageCount);
-            AddRange(source
-                .Skip(PageIndex * PageSize)
-                .Take(PageSize));
+            ArgumentNullException.ThrowIfNull(source);
+
+            PaginatedList<T> list = new(NormalizePageSize(pageSize));
+            list.Fill(source, pageIndex);
+            return list;
         }
     }
 }
