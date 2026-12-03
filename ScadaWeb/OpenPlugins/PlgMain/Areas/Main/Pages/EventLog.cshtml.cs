@@ -60,7 +60,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             PageSize = this.GetPageCookie(PageSizeCookieName, PaginatedList.DefaultPageSize);
         }
 
-        private List<EventFormatted> GetFormattedEvents(bool clearCache)
+        private List<EventPair> GetEventPairs(bool clearCache)
         {
             int archiveBit = GetArchiveBit();
             TimeRange timeRange = GetTimeRange();
@@ -80,7 +80,8 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
                     CnlDataFormatter formatter = new(webContext.ConfigDatabase, userContext.TimeZone);
                     return clientAccessor.ScadaClient
                         .GetEvents(archiveBit, timeRange, eventFilter, false, out _)
-                        .Select(formatter.FormatEvent).ToList();
+                        .Select(ev => new EventPair { Event = ev, Formatted = formatter.FormatEvent(ev)})
+                        .ToList();
                 });
         }
 
@@ -199,9 +200,9 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             });
         }
 
-        public PaginatedList<EventFormatted> GetPaginatedEvents(bool clearCache)
+        public PaginatedList<EventPair> GetPaginatedEvents(bool clearCache)
         {
-            return PaginatedList.Create(GetFormattedEvents(clearCache), PageIndex, PageSize);
+            return PaginatedList.Create(GetEventPairs(clearCache), PageIndex, PageSize);
         }
 
         public void OnGet()

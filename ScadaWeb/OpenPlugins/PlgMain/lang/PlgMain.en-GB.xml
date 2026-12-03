@@ -57,6 +57,8 @@
     <Phrase key="SevCol">Severity</Phrase>
     <Phrase key="AckCol">Ack</Phrase>
     <Phrase key="ActCol">Action</Phrase>
+    <Phrase key="AckItemBtn">Acknowledge</Phrase>
+    <Phrase key="ItemInfoBtn">Information</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventReport">
     <Phrase key="PageTitle">Event Report</Phrase>

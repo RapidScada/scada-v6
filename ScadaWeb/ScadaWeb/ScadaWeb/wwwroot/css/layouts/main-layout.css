@@ -156,6 +156,12 @@ body:not(.header-visible) .notif-panel .notif-toolbar {
   position: absolute;
   inset: 0;
 }
+.rs-table-form .rs-table-dropdown-button {
+  --bs-btn-padding-x: 1rem;
+  --bs-btn-padding-y: 0.25rem;
+  margin-top: -0.75rem;
+  margin-bottom: -0.5rem;
+}
 
 .tree-view .node {
   cursor: pointer;

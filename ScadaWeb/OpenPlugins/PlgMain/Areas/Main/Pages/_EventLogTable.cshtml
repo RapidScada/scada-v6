@@ -1,4 +1,4 @@
-﻿@model PaginatedList<EventFormatted>
+﻿@model PaginatedList<EventPair>
 @{
     dynamic dict = Locale.GetDictionary(typeof(EventLogModel).FullName + ".EventLogTable");
 }
@@ -21,8 +21,9 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var ef in Model)
+            @foreach (var ep in Model)
             {
+                var ef = ep.Formatted;
                 var colorExists = ef.GetMainColor(out var c);
                 var borderColor = colorExists ? $"border-left-color: {c};" : null;
                 var textColor = colorExists ? $"color: {c};" : null;
@@ -36,7 +37,17 @@
                     <td style="@textColor">@ef.Stat</td>
                     <td>@ef.Sev</td>
                     <td>@ef.Ack</td>
-                    <td></td>
+                    <td>
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-light rs-table-dropdown-button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><button type="button" class="dropdown-item rs-ack-item" hidden="@ep.Event.Ack"><i class="fa-regular fa-circle-check"></i> @dict.AckItemBtn</button></li>
+                                <li><button type="button" class="dropdown-item rs-item-info" hidden="@(!ep.Event.Ack)"><i class="fa-solid fa-circle-info"></i> @dict.ItemInfoBtn</button></li>
+                            </ul>
+                        </div>
+                    </td>
                 </tr>
             }
         </tbody>
