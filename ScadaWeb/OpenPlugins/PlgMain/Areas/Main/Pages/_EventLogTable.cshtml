@@ -27,7 +27,7 @@
                 var colorExists = ef.GetMainColor(out var c);
                 var borderColor = colorExists ? $"border-left-color: {c};" : null;
                 var textColor = colorExists ? $"color: {c};" : null;
-                <tr event-id="@ef.Id">
+                <tr data-event-id="@ef.Id">
                     <td style="@borderColor"><input class="form-check-input" type="checkbox" value=""></td>
                     <td>@ef.Time</td>
                     <td>@ef.Obj</td>
@@ -44,7 +44,7 @@
                             </button>
                             <ul class="dropdown-menu">
                                 <li><button type="button" class="dropdown-item rs-ack-item" hidden="@ep.Event.Ack"><i class="fa-regular fa-circle-check"></i> @dict.AckItemBtn</button></li>
-                                <li><button type="button" class="dropdown-item rs-item-info" hidden="@(!ep.Event.Ack)"><i class="fa-solid fa-circle-info"></i> @dict.ItemInfoBtn</button></li>
+                                <li><button type="button" class="dropdown-item rs-ack-item" hidden="@(!ep.Event.Ack)"><i class="fa-solid fa-circle-info"></i> @dict.ItemInfoBtn</button></li>
                             </ul>
                         </div>
                     </td>
