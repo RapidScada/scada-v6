@@ -16,7 +16,7 @@
  * 
  * Product  : Rapid SCADA
  * Module   : ScadaCommon
- * Summary  : Represents a pair consisting of an event and its formatted (display-ready) counterpart
+ * Summary  : Represents a pair consisting of an event and its formatted counterpart
  * 
  * Author   : Mikhail Shiryaev
  * Created  : 2026
