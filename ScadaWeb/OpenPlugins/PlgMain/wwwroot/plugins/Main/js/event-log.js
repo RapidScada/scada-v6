@@ -15,7 +15,7 @@ class EventLogTableForm extends TableFormAsync {
 
         $("#btnRefreshEvents").on("click", async () => {
             await this._loadTable({
-                handler: "Refresh",
+                handler: "RefreshTable",
                 resetPager: true
             });
         });
@@ -37,10 +37,15 @@ class EventLogTableForm extends TableFormAsync {
             })
             .on("click", ".rs-ack-item", (event) => {
                 // show event acknowledgement dialog
-                const eventId = $(event.currentTarget).closest("tr").attr("data-event-id");
+                const rowElem = $(event.currentTarget).closest("tr");
+                const eventId = rowElem.attr("data-event-id");
                 this._viewHub.features.eventAck.show(eventId, null, async (result) => {
                     if (result) {
-                        await this._loadTable({ handler: "Refresh" });
+                        await this._loadRow({
+                            handler: "RefreshRow",
+                            fields: { eventId },
+                            rowElem: rowElem
+                        });
                     }
                 });
             });

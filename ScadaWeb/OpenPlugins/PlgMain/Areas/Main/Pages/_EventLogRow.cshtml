@@ -1,0 +1,32 @@
+﻿@model EventPair
+@{
+    dynamic dict = ViewData["Dict"];
+    var ev = Model.Event;
+    var ef = Model.Formatted;
+    var colorExists = ef.GetMainColor(out var c);
+    var borderColor = colorExists ? $"border-left-color: {c};" : null;
+    var textColor = colorExists ? $"color: {c};" : null;
+}
+
+<tr data-event-id="@ef.Id" data-event-ack="@ev.Ack.ToLowerString()">
+    <td style="@borderColor"><input class="form-check-input rs-table-select-row" type="checkbox" value=""></td>
+    <td>@ef.Time</td>
+    <td>@ef.Obj</td>
+    <td>@ef.Dev</td>
+    <td>@ef.Cnl</td>
+    <td>@ef.Descr</td>
+    <td style="@textColor">@ef.Stat</td>
+    <td>@ef.Sev</td>
+    <td>@ef.Ack</td>
+    <td>
+        <div class="dropdown">
+            <button type="button" class="btn btn-light rs-table-dropdown-button" data-bs-toggle="dropdown">
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+            </button>
+            <ul class="dropdown-menu">
+                <li><button type="button" class="dropdown-item rs-ack-item" hidden="@ev.Ack"><i class="fa-regular fa-circle-check"></i> @dict.AckItemBtn</button></li>
+                <li><button type="button" class="dropdown-item rs-ack-item" hidden="@(!ev.Ack)"><i class="fa-solid fa-circle-info"></i> @dict.ItemInfoBtn</button></li>
+            </ul>
+        </div>
+    </td>
+</tr>

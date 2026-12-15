@@ -4,11 +4,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Caching.Memory;
 using Scada.Data.Models;
 using Scada.Data.Tables;
 using Scada.Lang;
 using Scada.Web.Components;
+using Scada.Web.Lang;
 using Scada.Web.Plugins.PlgMain.Code;
 using Scada.Web.Services;
 
@@ -83,6 +85,20 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
                         .Select(ev => new EventPair { Event = ev, Formatted = formatter.FormatEvent(ev)})
                         .ToList();
                 });
+        }
+
+        private EventPair GetEventPair(long eventId)
+        {
+            int archiveBit = GetArchiveBit();
+            Event ev = clientAccessor.ScadaClient.GetEventByID(archiveBit, eventId);
+            
+            if (ev == null)
+            {
+                return null;
+            }
+
+            CnlDataFormatter formatter = new(webContext.ConfigDatabase, userContext.TimeZone);
+            return new EventPair { Event = ev, Formatted = formatter.FormatEvent(ev) };
         }
 
         private int GetArchiveBit()
@@ -215,9 +231,28 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             return CreateEventLogTable(false);
         }
 
-        public IActionResult OnPostRefresh()
+        public IActionResult OnPostRefreshTable()
         {
             return CreateEventLogTable(true);
+        }
+
+        public IActionResult OnPostRefreshRow(long eventId)
+        {
+            EventPair eventPair = GetEventPair(eventId);
+
+            if (eventPair == null)
+            {
+                return NotFound(WebPhrases.NoData);
+            }
+
+            return new PartialViewResult
+            {
+                ViewName = "_EventLogRow",
+                ViewData = new ViewDataDictionary<EventPair>(ViewData, eventPair)
+                {
+                    ["Dict"] = Locale.GetDictionary(typeof(EventLogModel).FullName + ".EventLogTable")
+                }
+            };
         }
     }
 }

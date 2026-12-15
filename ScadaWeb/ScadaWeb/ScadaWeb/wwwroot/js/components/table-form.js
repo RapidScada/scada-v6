@@ -152,18 +152,13 @@ class TableFormAsync extends TableFormBase {
 
     async _loadTable({ handler, fields, resetPager = false } = {}) {
         clearTimeout(this._debounceTimeoutId);
-        const url = this._getDataUrl(handler);
-
-        if (!url) {
-            console.warn("Unable to load table because URL is undefined.")
-            return;
-        }
+        this._hideError();
 
         if (resetPager) {
             this._pager?.reset();
         }
 
-        this._hideError();
+        const url = this._getDataUrl(handler);
         const result = await this._fetchData(url, fields);
 
         if (result === null) {
@@ -179,7 +174,26 @@ class TableFormAsync extends TableFormBase {
         }
     }
 
+    async _loadRow({ handler, fields, rowElem } = {}) {
+        const url = this._getDataUrl(handler);
+        const result = await this._fetchData(url, fields);
+
+        if (result === null) {
+            console.log("Row loading was aborted.");
+        } else if (result.ok) {
+            console.log("Row loaded successfully.");
+            rowElem.replaceWith(result.data);
+        } else {
+            console.error(result.msg);
+        }
+    }
+
     async _fetchData(url, opt_fields) {
+        if (!url) {
+            return Dto.fail("Unable to fetch data because URL is undefined.");
+        }
+
+        // prepare form data
         const formData = new FormData($("form")[0]);
 
         if (opt_fields) {
