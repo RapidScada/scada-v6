@@ -24,7 +24,7 @@
                 <i class="fa-solid fa-ellipsis-vertical"></i>
             </button>
             <ul class="dropdown-menu">
-                <li><button type="button" class="dropdown-item rs-ack-item" hidden="@ev.Ack"><i class="fa-regular fa-circle-check"></i> @dict.AckItemBtn</button></li>
+                <li><button type="button" class="dropdown-item rs-ack-item" hidden="@ev.Ack" disabled="@(!ev.AckRequired)"><i class="fa-regular fa-circle-check"></i> @dict.AckItemBtn</button></li>
                 <li><button type="button" class="dropdown-item rs-ack-item" hidden="@(!ev.Ack)"><i class="fa-solid fa-circle-info"></i> @dict.ItemInfoBtn</button></li>
             </ul>
         </div>
