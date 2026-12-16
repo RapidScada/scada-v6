@@ -1,0 +1,22 @@
+﻿@model FormMessages
+@{
+    if (Model.HasError)
+    {
+        <div class="alert alert-danger">@Model.Error</div>
+    }
+
+    if (Model.HasWarning)
+    {
+        <div class="alert alert-warning">@Model.Warning</div>
+    }
+
+    if (Model.HasPrimary)
+    {
+        <div class="alert alert-primary">@Model.Primary</div>
+    }
+
+    if (Model.HasSuccess)
+    {
+        <div class="alert alert-success">@Model.Success</div>
+    }
+}

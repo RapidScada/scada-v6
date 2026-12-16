@@ -20,7 +20,9 @@
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAck">
     <Phrase key="PageTitle">Event</Phrase>
     <Phrase key="EventNotFound">Event {0} not found.</Phrase>
-    <Phrase key="EventAcknowledged">Event acknowledged.</Phrase>
+    <Phrase key="NoRights">Insufficient rights to acknowledge the event.</Phrase>
+    <Phrase key="AckTip">Click the OK button to acknowledge the event.</Phrase>
+    <Phrase key="AckCompleted">Event acknowledged.</Phrase>
     <Phrase key="TimeRow">Date and Time:</Phrase>
     <Phrase key="ObjRow">Object:</Phrase>
     <Phrase key="DevRow">Device:</Phrase>
@@ -30,7 +32,13 @@
     <Phrase key="AckRow">Ack:</Phrase>
     <Phrase key="AckYes">Yes</Phrase>
     <Phrase key="AckNo">No</Phrase>
-    <Phrase key="AckTip">Click the OK button to acknowledge the event.</Phrase>
+    <Phrase key="lblAckNote">Note</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAckBulkModel">
+    <Phrase key="PageTitle">Acknowledge Events</Phrase>
+    <Phrase key="NoRights">Insufficient rights to acknowledge one of the events.</Phrase>
+    <Phrase key="AckTip">Click the OK button to acknowledge the events. Number of events: {0}</Phrase>
+    <Phrase key="AckCompleted">Acknowledged events: {0}</Phrase>
     <Phrase key="lblAckNote">Note</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLogModel">

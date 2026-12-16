@@ -14,11 +14,11 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
     {
         public bool HasError { get; private set; } = false;
         public string Message { get; private set; } = "";
-        public bool AckAllowed { get; private set; } = false;
+        public bool AckAllowed { get; private set; } = true;//false;
         public bool CloseModal { get; private set; } = false;
 
         [BindProperty(SupportsGet = true)]
-        public int ArchiveBit { get; set; } = 0;
+        public int? ArchiveBit { get; set; } = null;
         [BindProperty(SupportsGet = true)]
         public long[] Ids { get; set; } = [];
         [BindProperty]

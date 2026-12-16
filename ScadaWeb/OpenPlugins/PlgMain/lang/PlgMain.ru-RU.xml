@@ -20,7 +20,9 @@
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAck">
     <Phrase key="PageTitle">Событие</Phrase>
     <Phrase key="EventNotFound">Событие {0} не найдено.</Phrase>
-    <Phrase key="EventAcknowledged">Событие квитировано.</Phrase>
+    <Phrase key="NoRights">Недостаточно прав для квитирования события.</Phrase>
+    <Phrase key="AckTip">Нажмите кнопку OK, чтобы квитировать событие.</Phrase>
+    <Phrase key="AckCompleted">Событие квитировано.</Phrase>
     <Phrase key="TimeRow">Дата и время:</Phrase>
     <Phrase key="ObjRow">Объект:</Phrase>
     <Phrase key="DevRow">Устройство:</Phrase>
@@ -30,7 +32,13 @@
     <Phrase key="AckRow">Квитирование:</Phrase>
     <Phrase key="AckYes">Да</Phrase>
     <Phrase key="AckNo">Нет</Phrase>
-    <Phrase key="AckTip">Нажмите кнопку OK, чтобы квитировать событие.</Phrase>
+    <Phrase key="lblAckNote">Комментарий</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAckBulkModel">
+    <Phrase key="PageTitle">Квитировать события</Phrase>
+    <Phrase key="NoRights">Недостаточно прав для квитирования одного из событий.</Phrase>
+    <Phrase key="AckTip">Нажмите кнопку OK, чтобы квитировать события. Количество событий: {0}</Phrase>
+    <Phrase key="AckCompleted">Квитировано событий: {0}</Phrase>
     <Phrase key="lblAckNote">Комментарий</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLogModel">

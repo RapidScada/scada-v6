@@ -1,4 +1,4 @@
-﻿// The variables below are in from EventAck.cshtml
+﻿// Set in *.cshtml
 var ackAllowed = false;
 var closeModal = false;
 
@@ -6,7 +6,7 @@ const CLOSE_TIMEOUT = 1000;
 
 $(document).ready(function () {
     // set event color
-    let eventColor = $("#tblEvent").data("color");
+    let eventColor = $("#tblEvent").attr("data-color");
 
     if (eventColor) {
         $("#tblEvent td").css("color", eventColor);
@@ -21,8 +21,8 @@ $(document).ready(function () {
 
     // close modal
     if (closeModal) {
-        setTimeout(function () {
-            modalManager.closeModal(window, true);
-        }, CLOSE_TIMEOUT)
+        setTimeout(
+            () => { modalManager.closeModal(window, true); },
+            CLOSE_TIMEOUT);
     }
 });

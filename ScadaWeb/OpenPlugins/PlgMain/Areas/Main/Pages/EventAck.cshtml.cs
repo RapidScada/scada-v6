@@ -23,10 +23,9 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
         IClientAccessor clientAccessor,
         PluginContext pluginContext) : PageModel
     {
-        private readonly dynamic dict = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAck");
+        public dynamic Dict { get; } = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAck");
 
-        public bool HasError { get; private set; } = false;
-        public string Message { get; private set; } = "";
+        public FormMessages Messages { get; private set; } = new();
         public Event Event { get; private set; } = null;
         public EventFormatted EventF { get; private set; } = null;
         public bool AckAllowed { get; private set; } = false;
@@ -57,8 +56,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
 
                 if (ev == null)
                 {
-                    HasError = true;
-                    Message = string.Format(dict.EventNotFound, eventId);
+                    Messages.Error = string.Format(Dict.EventNotFound, eventId);
                 }
                 else
                 {
@@ -68,9 +66,8 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             }
             catch (Exception ex)
             {
-                HasError = true;
-                Message = WebPhrases.ClientError;
-                webContext.Log.WriteError(ex, Message);
+                Messages.Error = WebPhrases.ClientError;
+                webContext.Log.WriteError(ex, Messages.Error);
             }
 
             right = Right.Empty;
@@ -88,7 +85,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             }
             catch (Exception ex)
             {
-                webContext.Log.WriteError(ex, Message);
+                webContext.Log.WriteError(ex, WebPhrases.ClientError);
                 return "";
             }
         }
@@ -141,8 +138,19 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             if (!right.View) return Forbid();
 
             EventF = FormatEvent(Event);
-            AckAllowed = right.Control && !Event.Ack;
+            AckAllowed = !Event.Ack && Event.AckRequired && right.Control;
             AckNote = GetEventText(archiveBitValue, Event.AckNoteEventID);
+
+            if (!right.Control)
+            {
+                Messages.Warning = Dict.NoRights;
+            }
+
+            if (AckAllowed)
+            {
+                Messages.Primary = Dict.AckTip;
+            }
+
             return Page();
         }
 
@@ -152,22 +160,18 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             Event = GetEvent(archiveBitValue, eventId, out Right right);
 
             if (Event == null) return Page();
-            if (!right.View) return Forbid();
+            if (!right.Control) return Forbid();
 
             try
             {
                 AckEvent(Event, User.GetUserID(), AckNote);
-                Message = dict.EventAcknowledged;
+                Messages.Success = Dict.AckCompleted;
                 CloseModal = true;
             }
             catch (Exception ex)
             {
-                HasError = true;
-                Message = WebPhrases.ClientError;
-                webContext.Log.WriteError(ex, Message);
-
-                EventF = FormatEvent(Event);
-                AckAllowed = !Event.Ack;
+                Messages.Error = WebPhrases.ClientError;
+                webContext.Log.WriteError(ex, Messages.Error);
             }
 
             return Page();
