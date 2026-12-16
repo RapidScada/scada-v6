@@ -10,7 +10,12 @@ class EventLogTableForm extends TableFormAsync {
         super._bindEvents();
 
         $("#btnAckSelected").on("click", () => {
-
+            // show event acknowledgement dialog
+            this._viewHub.features.eventAck.show(this._getSelectedEventIds(), null, async (result) => {
+                if (result) {
+                    await this._loadTable({ handler: "RefreshTable" });
+                }
+            });
         });
 
         $("#btnRefreshEvents").on("click", async () => {
@@ -30,6 +35,7 @@ class EventLogTableForm extends TableFormAsync {
                 const selectAllIsChecked = $(event.currentTarget).prop("checked");
                 $("#divTableWrapper input.rs-table-select-row")
                     .prop({ checked: selectAllIsChecked, indeterminate: false });
+                $("#btnAckSelected").prop("disabled", !selectAllIsChecked);
             })
             .on("change", ".rs-table-select-row", (event) => {
                 // update the select all checkbox
@@ -69,6 +75,24 @@ class EventLogTableForm extends TableFormAsync {
         } else {
             chkSelectAll.prop({ checked: false, indeterminate: true });
         }
+
+        $("#btnAckSelected").prop("disabled", checkedCount === 0);
+    }
+
+    _getSelectedEventIds() {
+        const eventIds = [];
+
+        $("#divTableWrapper input.rs-table-select-row:checked").each((index, element) => {
+            const rowElem = $(element).closest("tr");
+            const ackEnabled = rowElem.attr("data-ack-enabled");
+
+            if (ackEnabled === "true") {
+                const eventId = rowElem.attr("data-event-id");
+                eventIds.push(eventId);
+            }
+        });
+
+        return eventIds;
     }
 }
 

@@ -10,7 +10,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
     /// Represents a page for acknowledging multiple events.
     /// <para>Представляет страницу для квитирования нескольких событий.</para>
     /// </summary>
-    public class EventAckManyModel : PageModel
+    public class EventAckBulkModel : PageModel
     {
         public bool HasError { get; private set; } = false;
         public string Message { get; private set; } = "";

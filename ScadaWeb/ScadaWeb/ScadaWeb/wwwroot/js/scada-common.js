@@ -424,10 +424,10 @@ class EventAckFeatureBase {
     }
 
     // Shows an event acknowledgement dialog.
-    // eventID specifies the event to display and acknowledge,
+    // eventIds specifies one or more events to display and acknowledge,
     // args is a string or an object containing arbitrary arguments,
     // opt_callback is a function (result), where result can be true or false.
-    show(eventID, args, opt_callback) {
+    show(eventIds, args, opt_callback) {
         alert(ScadaUtils.isRussian(appEnv.locale) ?
             "Ни один плагин не реализует функцию квитирования." :
             "No plugin implements the acknowledgement feature.");

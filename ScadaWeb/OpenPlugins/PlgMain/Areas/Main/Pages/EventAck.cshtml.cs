@@ -49,16 +49,16 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             return cnl?.ArchiveMask ?? ArchiveMask.Default;
         }
 
-        private Event GetEvent(int archiveBit, long eventID, out Right right)
+        private Event GetEvent(int archiveBit, long eventId, out Right right)
         {
             try
             {
-                Event ev = clientAccessor.ScadaClient.GetEventByID(archiveBit, eventID);
+                Event ev = clientAccessor.ScadaClient.GetEventByID(archiveBit, eventId);
 
                 if (ev == null)
                 {
                     HasError = true;
-                    Message = string.Format(dict.EventNotFound, eventID);
+                    Message = string.Format(dict.EventNotFound, eventId);
                 }
                 else
                 {
@@ -77,13 +77,13 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             return null;
         }
 
-        private string GetEventText(int archiveBit, long eventID)
+        private string GetEventText(int archiveBit, long eventId)
         {
-            if (eventID <= 0) return "";
+            if (eventId <= 0) return "";
 
             try
             {
-                Event ev = clientAccessor.ScadaClient.GetEventByID(archiveBit, eventID);
+                Event ev = clientAccessor.ScadaClient.GetEventByID(archiveBit, eventId);
                 return ev == null ? "" : ev.Text;
             }
             catch (Exception ex)
@@ -99,18 +99,18 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
                 .FormatEvent(ev);
         }
 
-        private void AckEvent(Event ev, int userID, string note)
+        private void AckEvent(Event ev, int userId, string note)
         {
             // create event for acknowledgement note
             DateTime timestamp = DateTime.UtcNow;
-            long noteEventID = 0;
+            long noteEventId = 0;
 
             if (!string.IsNullOrWhiteSpace(note))
             {
-                noteEventID = ScadaUtils.GenerateUniqueID(timestamp);
+                noteEventId = ScadaUtils.GenerateUniqueID(timestamp);
                 clientAccessor.ScadaClient.WriteEvent(GetArchiveMask(ev.CnlNum), new Event
                 {
-                    EventID = noteEventID,
+                    EventID = noteEventId,
                     Timestamp = timestamp,
                     Hidden = true,
                     CnlNum = ev.CnlNum,
@@ -127,15 +127,15 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             {
                 EventID = ev.EventID,
                 Timestamp = timestamp,
-                UserID = userID,
-                NoteEventID = noteEventID
+                UserID = userId,
+                NoteEventID = noteEventId
             });
         }
 
-        public IActionResult OnGet(long eventID, int? archiveBit)
+        public IActionResult OnGet(long eventId, int? archiveBit)
         {
             int archiveBitValue = GetArchiveBit(archiveBit);
-            Event = GetEvent(archiveBitValue, eventID, out Right right);
+            Event = GetEvent(archiveBitValue, eventId, out Right right);
 
             if (Event == null) return Page();
             if (!right.View) return Forbid();
@@ -146,10 +146,10 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             return Page();
         }
 
-        public IActionResult OnPost(long eventID, int? archiveBit)
+        public IActionResult OnPost(long eventId, int? archiveBit)
         {
             int archiveBitValue = GetArchiveBit(archiveBit);
-            Event = GetEvent(archiveBitValue, eventID, out Right right);
+            Event = GetEvent(archiveBitValue, eventId, out Right right);
 
             if (Event == null) return Page();
             if (!right.View) return Forbid();

@@ -3,12 +3,13 @@
     dynamic dict = ViewData["Dict"];
     var ev = Model.Event;
     var ef = Model.Formatted;
+    var ackEnabled = !ev.Ack && ev.AckRequired;
     var colorExists = ef.GetMainColor(out var c);
     var borderColor = colorExists ? $"border-left-color: {c};" : null;
     var textColor = colorExists ? $"color: {c};" : null;
 }
 
-<tr data-event-id="@ef.Id" data-event-ack="@ev.Ack.ToLowerString()">
+<tr data-event-id="@ef.Id" data-ack-enabled="@ackEnabled.ToLowerString()">
     <td style="@borderColor"><input class="form-check-input rs-table-select-row" type="checkbox" value=""></td>
     <td>@ef.Time</td>
     <td>@ef.Obj</td>
