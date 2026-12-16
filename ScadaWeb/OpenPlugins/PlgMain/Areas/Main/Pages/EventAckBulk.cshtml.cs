@@ -3,6 +3,8 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Scada.Lang;
+using Scada.Web.Plugins.PlgMain.Code;
 
 namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
 {
@@ -12,23 +14,31 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
     /// </summary>
     public class EventAckBulkModel : PageModel
     {
-        public bool HasError { get; private set; } = false;
-        public string Message { get; private set; } = "";
-        public bool AckAllowed { get; private set; } = true;//false;
+        public dynamic Dict { get; } = Locale.GetDictionary(typeof(EventAckBulkModel).FullName);
+
+        public FormMessages Messages { get; private set; } = new();
+        public bool AckAllowed { get; private set; } = false;
         public bool CloseModal { get; private set; } = false;
 
-        [BindProperty(SupportsGet = true)]
-        public int? ArchiveBit { get; set; } = null;
-        [BindProperty(SupportsGet = true)]
-        public long[] Ids { get; set; } = [];
         [BindProperty]
         public string AckNote { get; set; }
 
-        public void OnGet()
+        public void OnGet(long[] ids)
         {
+            int count = ids == null ? 0 : ids.Length;
+
+            if (count > 0)
+            {
+                Messages.Primary = string.Format(Dict.AckTip, count);
+                AckAllowed = true;
+            }
+            else
+            {
+                Messages.Warning = Dict.NoEvents;
+            }
         }
 
-        public void OnPost()
+        public void OnPost(long[] ids, int? archiveBit)
         {
         }
     }

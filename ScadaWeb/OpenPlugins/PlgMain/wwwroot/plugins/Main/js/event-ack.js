@@ -4,7 +4,7 @@ var closeModal = false;
 
 const CLOSE_TIMEOUT = 1000;
 
-$(document).ready(function () {
+$(() => {
     // set event color
     let eventColor = $("#tblEvent").attr("data-color");
 

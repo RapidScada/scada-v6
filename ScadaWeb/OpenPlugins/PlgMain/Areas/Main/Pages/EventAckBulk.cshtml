@@ -2,30 +2,21 @@
 @model EventAckBulkModel
 @{
     Layout = "_BasicLayout";
-    dynamic dict = Locale.GetDictionary(Model.GetType().FullName);
+    dynamic dict = Model.Dict;
     ViewBag.Title = dict.PageTitle;
     ViewBag.BodyCssClass = "modal-page";
 }
 
 @section Scripts {
     <script src="~/js/components/modal.js" asp-append-version="true"></script>
-    <script src="~/plugins/Main/js/event-ack-many.js" asp-append-version="true"></script>
+    <script src="~/plugins/Main/js/event-ack-bulk.js" asp-append-version="true"></script>
     <script>
         ackAllowed = @Model.AckAllowed.ToLowerString();
         closeModal = @Model.CloseModal.ToLowerString();
     </script>
 }
 
-@if (!string.IsNullOrEmpty(Model.Message))
-{
-    var alertClass = Model.HasError ? "alert-danger" : "alert-success";
-    <div class="alert @alertClass">@Model.Message</div>
-}
-
-@if (Model.AckAllowed)
-{
-    <div class="alert alert-primary">@dict.AckTip</div>
-}
+<partial name="_FormMessages" model="Model.Messages" />
 
 <form method="post">
     @if (Model.AckAllowed)

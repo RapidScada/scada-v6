@@ -83,13 +83,8 @@ class EventLogTableForm extends TableFormAsync {
         const eventIds = [];
 
         $("#divTableWrapper input.rs-table-select-row:checked").each((index, element) => {
-            const rowElem = $(element).closest("tr");
-            const ackEnabled = rowElem.attr("data-ack-enabled");
-
-            if (ackEnabled === "true") {
-                const eventId = rowElem.attr("data-event-id");
-                eventIds.push(eventId);
-            }
+            const eventId = $(element).closest("tr").attr("data-event-id");
+            eventIds.push(eventId);
         });
 
         return eventIds;
