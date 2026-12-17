@@ -19,6 +19,11 @@
 <partial name="_FormMessages" model="Model.Messages" />
 
 <form method="post">
+    @foreach (var eventId in Model.EventIds)
+    {
+        <input type="hidden" name="@nameof(Model.EventIds)" value="@eventId" />
+    }
+
     @if (Model.AckAllowed)
     {
         <div class="mb-3">

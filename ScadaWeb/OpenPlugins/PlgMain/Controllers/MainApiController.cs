@@ -624,11 +624,12 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
         /// Caches the list of specified events.
         /// </summary>
         [HttpPost]
-        public Dto<string> CacheEventIds([FromBody] List<long> ids)
+        public Dto<string> CacheEventIds([FromBody] long[] eventIds)
         {
-            long listId = ScadaUtils.GenerateUniqueID();
-            memoryCache.Set(PluginCache.GetKey(PluginCachePrefix.EventIdList, listId), ids, WebUtils.CacheExpiration);
-            return Dto<string>.Success(listId.ToString(CultureInfo.InvariantCulture));
+            long eventListId = ScadaUtils.GenerateUniqueID();
+            memoryCache.Set(PluginCache.GetKey(PluginCachePrefix.EventIdList, eventListId), 
+                eventIds, WebUtils.CacheExpiration);
+            return Dto<string>.Success(eventListId.ToString(CultureInfo.InvariantCulture));
         }
     }
 }

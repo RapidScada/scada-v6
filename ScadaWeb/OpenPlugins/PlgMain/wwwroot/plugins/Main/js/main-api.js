@@ -47,7 +47,7 @@ class MainApi {
     // Calls the callback function without any exception.
     _doCallback(callback, dto, methodName) {
         try {
-            if (callback instanceof Function) {
+            if (typeof callback === "function") {
                 callback(dto);
             }
 
@@ -183,9 +183,7 @@ class MainApi {
     sendCommand(cnlNum, cmdVal, isHex, cmdData, opt_callback) {
         fetch(this._getApiRootPath() + "SendCommand", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 cnlNum: cnlNum,
                 cmdVal: cmdVal,
@@ -196,6 +194,18 @@ class MainApi {
             .then(response => response.ok ? response.json() : Dto.fail(response.statusText))
             .then(data => this._doCallback(opt_callback, data, "sendCommand"))
             .catch(error => this._doCallback(opt_callback, Dto.fail(error.message), "sendCommand"));
+    }
+
+    // Caches the list of specified events.
+    cacheEventIds(eventIds, opt_callback) {
+        fetch(this._getApiRootPath() + "CacheEventIds", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(eventIds)
+        })
+            .then(response => response.ok ? response.json() : Dto.fail(response.statusText))
+            .then(data => this._doCallback(opt_callback, data, "cacheEventIds"))
+            .catch(error => this._doCallback(opt_callback, Dto.fail(error.message), "cacheEventIds"));
     }
 
     // Creates a map of current data records accessed by channel number.

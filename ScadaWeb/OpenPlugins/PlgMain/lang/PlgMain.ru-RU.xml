@@ -36,6 +36,7 @@
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAckBulkModel">
     <Phrase key="PageTitle">Квитировать события</Phrase>
+    <Phrase key="EventListNotFound">Список событий не найден в кэше.</Phrase>
     <Phrase key="NoRights">Недостаточно прав для квитирования некоторых событий.</Phrase>
     <Phrase key="NoEvents">Отсутствуют события для квитирования.</Phrase>
     <Phrase key="AckTip">Нажмите кнопку OK, чтобы квитировать события. Количество событий: {0}</Phrase>

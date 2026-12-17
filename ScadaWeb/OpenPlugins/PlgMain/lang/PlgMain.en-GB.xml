@@ -36,6 +36,7 @@
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAckBulkModel">
     <Phrase key="PageTitle">Acknowledge Events</Phrase>
+    <Phrase key="EventListNotFound">Event list not found in cache.</Phrase>
     <Phrase key="NoRights">Insufficient rights to acknowledge some events.</Phrase>
     <Phrase key="NoEvents">No events to acknowledge.</Phrase>
     <Phrase key="AckTip">Click the OK button to acknowledge the events. Number of events: {0}</Phrase>
