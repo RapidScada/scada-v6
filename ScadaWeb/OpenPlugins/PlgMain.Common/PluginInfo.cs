@@ -12,9 +12,14 @@ namespace Scada.Web.Plugins.PlgMain
     public class PluginInfo : LibraryInfo
     {
         /// <summary>
+        /// The plugin code.
+        /// </summary>
+        public const string PluginCode = "PlgMain";
+
+        /// <summary>
         /// Gets the plugin code.
         /// </summary>
-        public override string Code => "PlgMain";
+        public override string Code => PluginCode;
 
         /// <summary>
         /// Gets the plugin name.

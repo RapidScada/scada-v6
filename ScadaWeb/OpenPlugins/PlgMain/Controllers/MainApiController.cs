@@ -268,7 +268,7 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
                 if (useCache && curData.CnlListID != "0")
                 {
                     memoryCache.Set(
-                        PluginUtils.GetCacheKey("CnlList", curData.CnlListID),
+                        PluginCache.GetKey(PluginCachePrefix.CnlList, curData.CnlListID),
                         cnlNums,
                         new MemoryCacheEntryOptions { SlidingExpiration = WebUtils.CacheExpiration });
                 }
@@ -293,7 +293,7 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
         {
             try
             {
-                IntRange cnlNums = memoryCache.Get<IntRange>(PluginUtils.GetCacheKey("CnlList", cnlListID));
+                IntRange cnlNums = memoryCache.Get<IntRange>(PluginCache.GetKey(PluginCachePrefix.CnlList, cnlListID));
                 CurData curData = RequestCurData(cnlNums, cnlListID, true, appendUnit);
                 return Dto<CurData>.Success(curData);
             }
@@ -314,11 +314,13 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
             {
                 if (viewLoader.GetView(viewID, out ViewBase view, out string errMsg))
                 {
-                    CurData curData = memoryCache.GetOrCreate(PluginUtils.GetCacheKey("CurData", viewID), entry =>
-                    {
-                        entry.SetAbsoluteExpiration(DataCacheExpiration);
-                        return RequestCurData(view.CnlNumList, cnlListID, true, appendUnit);
-                    });
+                    CurData curData = memoryCache.GetOrCreate(
+                        PluginCache.GetKey(PluginCachePrefix.CurData, viewID), 
+                        entry =>
+                        {
+                            entry.SetAbsoluteExpiration(DataCacheExpiration);
+                            return RequestCurData(view.CnlNumList, cnlListID, true, appendUnit);
+                        });
 
                     return Dto<CurData>.Success(curData);
                 }
@@ -373,7 +375,7 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
                 {
                     TimeRange timeRange = userContext.CreateTimeRangeUtc(startTime, endTime, endInclusive);
                     HistData histData = memoryCache.GetOrCreate(
-                        PluginUtils.GetCacheKey("HistDataByView", archiveBit, timeRange.Key, viewID),
+                        PluginCache.GetKey(PluginCachePrefix.HistDataByView, archiveBit, timeRange.Key, viewID),
                         entry =>
                         {
                             entry.SetAbsoluteExpiration(DataCacheExpiration);
@@ -404,7 +406,7 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
                 RequireViewAll();
                 TimeRange timeRange = userContext.CreateTimeRangeUtc(startTime, endTime, endInclusive);
                 EventPacket eventPacket = memoryCache.GetOrCreate(
-                    PluginUtils.GetCacheKey("Events", archiveBit, timeRange.Key),
+                    PluginCache.GetKey(PluginCachePrefix.Events, archiveBit, timeRange.Key),
                     entry =>
                     {
                         entry.SetAbsoluteExpiration(DataCacheExpiration);
@@ -433,7 +435,7 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
             {
                 RequireViewAll();
                 EventPacket eventPacket = memoryCache.GetOrCreate(
-                    PluginUtils.GetCacheKey("LastEvents", archiveBit, period, limit),
+                    PluginCache.GetKey(PluginCachePrefix.LastEvents, archiveBit, period, limit),
                     entry =>
                     {
                         entry.SetAbsoluteExpiration(DataCacheExpiration);
@@ -463,8 +465,8 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
             {
                 UserRights rights = userContext.Rights;
                 string cacheKey = rights.ViewAll
-                    ? PluginUtils.GetCacheKey("LastAvailableEvents", archiveBit, period, limit)
-                    : PluginUtils.GetCacheKey("LastAvailableEvents", archiveBit, period, limit, rights.RoleID);
+                    ? PluginCache.GetKey(PluginCachePrefix.LastAvailableEvents, archiveBit, period, limit)
+                    : PluginCache.GetKey(PluginCachePrefix.LastAvailableEvents, archiveBit, period, limit, rights.RoleID);
 
                 EventPacket eventPacket = memoryCache.GetOrCreate(cacheKey, entry =>
                 {
@@ -494,7 +496,7 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
                 if (viewLoader.GetView(viewID, out ViewBase view, out string errMsg))
                 {
                     EventPacket eventPacket = memoryCache.GetOrCreate(
-                        PluginUtils.GetCacheKey("LastEventsByView", archiveBit, period, limit, viewID),
+                        PluginCache.GetKey(PluginCachePrefix.LastEventsByView, archiveBit, period, limit, viewID),
                         entry =>
                         {
                             entry.SetAbsoluteExpiration(DataCacheExpiration);
@@ -523,11 +525,13 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
         {
             try
             {
-                DateTime dt = memoryCache.GetOrCreate(PluginUtils.GetCacheKey("ArcWriteTime", archiveBit), entry =>
-                {
-                    entry.SetAbsoluteExpiration(DataCacheExpiration);
-                    return clientAccessor.ScadaClient.GetLastWriteTime(archiveBit);
-                });
+                DateTime dt = memoryCache.GetOrCreate(
+                    PluginCache.GetKey(PluginCachePrefix.ArcWriteTime, archiveBit), 
+                    entry =>
+                    {
+                        entry.SetAbsoluteExpiration(DataCacheExpiration);
+                        return clientAccessor.ScadaClient.GetLastWriteTime(archiveBit);
+                    });
 
                 return Dto<long>.Success(new DateTimeOffset(dt).ToUnixTimeMilliseconds());
             }
@@ -623,8 +627,7 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
         public Dto<string> CacheEventIds([FromBody] List<long> ids)
         {
             long listId = ScadaUtils.GenerateUniqueID();
-            memoryCache.Set(PluginUtils.GetCacheKey(PluginCachePrefix.EventIdList, listId), 
-                ids, WebUtils.CacheExpiration);
+            memoryCache.Set(PluginCache.GetKey(PluginCachePrefix.EventIdList, listId), ids, WebUtils.CacheExpiration);
             return Dto<string>.Success(listId.ToString(CultureInfo.InvariantCulture));
         }
     }
