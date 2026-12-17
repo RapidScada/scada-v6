@@ -7,7 +7,7 @@ namespace Scada.Web.Plugins.PlgMain.Code
     /// Specifies the keys of some plugin dictionaries.
     /// <para>Задаёт ключи некоторых словарей плагина.</para>
     /// </summary>
-    public static class PluginDictKey
+    internal static class PluginDictKey
     {
         public const string ReportJs = "Scada.Web.Plugins.PlgMain.Report.Js";
     }

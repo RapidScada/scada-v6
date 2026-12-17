@@ -7,7 +7,7 @@ namespace Scada.Web.Plugins.PlgMain.Code
     /// Represents a table view specification.
     /// <para>Представляет спецификацию табличного представления.</para>
     /// </summary>
-    public class TableViewSpec : ViewSpec
+    internal class TableViewSpec : ViewSpec
     {
         /// <summary>
         /// Gets the view type code.

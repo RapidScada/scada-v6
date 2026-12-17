@@ -67,7 +67,8 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             int archiveBit = GetArchiveBit();
             TimeRange timeRange = GetTimeRange();
             DataFilter eventFilter = GetEventFilter();
-            string cacheKey = PluginUtils.GetCacheKey("EventLog", archiveBit, timeRange.Key, eventFilter.Key);
+            string cacheKey = PluginUtils.GetCacheKey(PluginCachePrefix.EventLog, 
+                archiveBit, timeRange.Key, eventFilter.Key);
 
             if (clearCache)
             {

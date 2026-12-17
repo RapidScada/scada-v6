@@ -15,6 +15,7 @@ using Scada.Web.Plugins.PlgMain.Code;
 using Scada.Web.Plugins.PlgMain.Models;
 using Scada.Web.Services;
 using Scada.Web.Users;
+using System.Globalization;
 
 namespace Scada.Web.Plugins.PlgMain.Controllers
 {
@@ -613,6 +614,18 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
                     Message = message
                 });
             }
+        }
+
+        /// <summary>
+        /// Caches the list of specified events.
+        /// </summary>
+        [HttpPost]
+        public Dto<string> CacheEventIds([FromBody] List<long> ids)
+        {
+            long listId = ScadaUtils.GenerateUniqueID();
+            memoryCache.Set(PluginUtils.GetCacheKey(PluginCachePrefix.EventIdList, listId), 
+                ids, WebUtils.CacheExpiration);
+            return Dto<string>.Success(listId.ToString(CultureInfo.InvariantCulture));
         }
     }
 }
