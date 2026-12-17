@@ -35,7 +35,7 @@ class EventLogTableForm extends TableFormAsync {
                 const selectAllIsChecked = $(event.currentTarget).prop("checked");
                 $("#divTableWrapper input.rs-table-select-row")
                     .prop({ checked: selectAllIsChecked, indeterminate: false });
-                $("#btnAckSelected").prop("disabled", !selectAllIsChecked);
+                this._disableAckButton(!selectAllIsChecked);
             })
             .on("change", ".rs-table-select-row", (event) => {
                 // update the select all checkbox
@@ -57,6 +57,11 @@ class EventLogTableForm extends TableFormAsync {
             });
     }
 
+    async _loadTable(...args) {
+        this._disableAckButton(true);
+        await super._loadTable(...args);
+    }
+
     _getDataUrl(opt_handler) {
         return opt_handler
             ? "EventLog?handler=" + opt_handler
@@ -76,7 +81,7 @@ class EventLogTableForm extends TableFormAsync {
             chkSelectAll.prop({ checked: false, indeterminate: true });
         }
 
-        $("#btnAckSelected").prop("disabled", checkedCount === 0);
+        this._disableAckButton(checkedCount === 0);
     }
 
     _getSelectedEventIds() {
@@ -88,6 +93,10 @@ class EventLogTableForm extends TableFormAsync {
         });
 
         return eventIds;
+    }
+
+    _disableAckButton(value) {
+        $("#btnAckSelected").prop("disabled", value);
     }
 }
 
