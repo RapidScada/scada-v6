@@ -11,18 +11,10 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
     /// Represents a page that contains a list of events.
     /// <para>Представляет страницу, содержащую список событий.</para>
     /// </summary>
-    public class EventsModel : PageModel
+    public class EventsModel(
+        IWebContext webContext,
+        PluginContext pluginContext) : PageModel
     {
-        private readonly IWebContext webContext;
-        private readonly PluginContext pluginContext;
-
-
-        public EventsModel(IWebContext webContext, PluginContext pluginContext)
-        {
-            this.webContext = webContext;
-            this.pluginContext = pluginContext;
-        }
-
         public int ArchiveBit { get; set; }
 
         public void OnGet()
