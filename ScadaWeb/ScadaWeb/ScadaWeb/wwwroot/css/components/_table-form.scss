@@ -1,11 +1,12 @@
-﻿.rs-table-form {
+﻿@import '../_mixins';
+
+.rs-table-form {
     .rs-table-wrapper {
         position: relative; // for spinner positioning
     }
 
     .rs-table-loading {
-        opacity: 0.5;
-        pointer-events: none;
+        @include component-loading;
     }
 
     .rs-table-spinner {

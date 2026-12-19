@@ -15,6 +15,10 @@ class ScadaUtils {
     static ERROR_DISPLAY_DURATION = 7000;
     // Specifies how long a button is locked after click, ms.
     static BUTTON_LOCK_DURATION = 3000;
+    // Wait for input while editing, before submit, ms.
+    static DEBOUNCE_MS = 1000;
+    // Delay before displaying the loading state, ms.
+    static LOADING_DELAY_MS = 500;
 
     // Checks if a browser window is small sized, such as a mobile device.
     static get isSmallScreen() {

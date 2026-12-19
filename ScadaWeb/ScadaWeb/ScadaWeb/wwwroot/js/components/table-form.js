@@ -75,8 +75,6 @@ class TableFormBase {
  * - shows modals for creating and editing records. 
  */
 class TableFormAsync extends TableFormBase {
-    static _DEBOUNCE_MS = 1000; // wait for input when editing date and time
-    static _LOADING_MS = 500; // delay before displaying the loading state
     _debounceTimeoutId = null;
     _loadingTimeoutId = null;
     _abortController = null;
@@ -112,7 +110,7 @@ class TableFormAsync extends TableFormBase {
                 } else {
                     this._debounceTimeoutId = setTimeout(
                         () => this._loadTable({ resetPager: true }),
-                        TableFormAsync._DEBOUNCE_MS);
+                        ScadaUtils.DEBOUNCE_MS);
                 }
             })
             .on("click", ".rs-search-button", async () => {
@@ -270,7 +268,7 @@ class TableFormAsync extends TableFormBase {
                     .append("<div class='rs-table-spinner box-center fs-2 text-secondary'>" +
                         "<i class='fa-solid fa-spinner fa-spin-pulse fa-3x'></i></div>");
             },
-            TableFormAsync._LOADING_MS
+            ScadaUtils.LOADING_DELAY_MS
         );
     }
 
