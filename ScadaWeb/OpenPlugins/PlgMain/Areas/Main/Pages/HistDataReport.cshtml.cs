@@ -1,4 +1,4 @@
-// Copyright (c) Rapid Software LLC. All rights reserved.
+п»ї// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -12,19 +12,12 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
 {
     /// <summary>
     /// Represents a page for entering arguments for a historical data report.
-    /// <para>Представляет страницу для ввода аргументов отчёта по историческим данным.</para>
+    /// <para>РџСЂРµРґСЃС‚Р°РІР»СЏРµС‚ СЃС‚СЂР°РЅРёС†Сѓ РґР»СЏ РІРІРѕРґР° Р°СЂРіСѓРјРµРЅС‚РѕРІ РѕС‚С‡С‘С‚Р° РїРѕ РёСЃС‚РѕСЂРёС‡РµСЃРєРёРј РґР°РЅРЅС‹Рј.</para>
     /// </summary>
-    public class HistDataReportModel : PageModel
+    public class HistDataReportModel(
+        IWebContext webContext,
+        IUserContext userContext) : PageModel
     {
-        private readonly IWebContext webContext;
-        private readonly IUserContext userContext;
-
-        public HistDataReportModel(IWebContext webContext, IUserContext userContext)
-        {
-            this.webContext = webContext;
-            this.userContext = userContext;
-        }
-
         public DateTime StartTime { get; private set; }
         public DateTime EndTime { get; private set; }
         public List<SelectListItem> ArchiveList { get; } = new();

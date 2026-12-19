@@ -21,37 +21,28 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
     /// Represents a controller for printing table views and events.
     /// <para>Представляет контроллер для печати табличных представлений и событий.</para>
     /// </summary>
+    /// <remarks>
+    /// Initializes a new instance of the class.
+    /// </remarks>
     [Authorize(Policy = PolicyName.Restricted)]
     [Route("Main/Print/[action]")]
-    public class PrintController : Controller
+    public class PrintController(
+        IWebContext webContext,
+        IUserContext userContext,
+        IAuditLog auditLog,
+        IClientAccessor clientAccessor,
+        IViewLoader viewLoader,
+        PluginContext pluginContext) : Controller
     {
         private const string TableViewReportPrefix = "TableView";
         private const string EventReportPrefix = "Events";
         private const string HistDataReportPrefix = "HistData";
 
-        private readonly IWebContext webContext;
-        private readonly IUserContext userContext;
-        private readonly IAuditLog auditLog;
-        private readonly IClientAccessor clientAccessor;
-        private readonly IViewLoader viewLoader;
-        private readonly PluginContext pluginContext;
-        private readonly string templateDir;
-
-
         /// <summary>
-        /// Initializes a new instance of the class.
+        /// Gets the directory of the report templates.
         /// </summary>
-        public PrintController(IWebContext webContext, IUserContext userContext, IAuditLog auditLog,
-            IClientAccessor clientAccessor, IViewLoader viewLoader, PluginContext pluginContext)
-        {
-            this.webContext = webContext;
-            this.userContext = userContext;
-            this.auditLog = auditLog;
-            this.clientAccessor = clientAccessor;
-            this.viewLoader = viewLoader;
-            this.pluginContext = pluginContext;
-            templateDir = Path.Combine(webContext.AppDirs.ExeDir, "wwwroot", "plugins", "Main", "templates");
-        }
+        private string TemplateDir => 
+            Path.Combine(webContext.AppDirs.ExeDir, "wwwroot", "plugins", "Main", "templates");
 
 
         /// <summary>
@@ -66,7 +57,7 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
                 Culture = Locale.Culture,
                 TimeZone = userContext.TimeZone,
                 Username = userContext.UserEntity.Name,
-                TemplateDir = templateDir
+                TemplateDir = TemplateDir
             };
         }
 

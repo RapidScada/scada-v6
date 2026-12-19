@@ -1,4 +1,4 @@
-// Copyright (c) Rapid Software LLC. All rights reserved.
+п»ї// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -14,20 +14,13 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
 {
     /// <summary>
     /// Represents a page for entering arguments for an event report.
-    /// <para>Представляет страницу для ввода аргументов отчёта по событиям.</para>
+    /// <para>РџСЂРµРґСЃС‚Р°РІР»СЏРµС‚ СЃС‚СЂР°РЅРёС†Сѓ РґР»СЏ РІРІРѕРґР° Р°СЂРіСѓРјРµРЅС‚РѕРІ РѕС‚С‡С‘С‚Р° РїРѕ СЃРѕР±С‹С‚РёСЏРј.</para>
     /// </summary>
-    public class EventReportModel : PageModel
+    public class EventReportModel(
+        IWebContext webContext,
+        IUserContext userContext) : PageModel
     {
-        private readonly IWebContext webContext;
-        private readonly IUserContext userContext;
-        private readonly dynamic dict;
-
-        public EventReportModel(IWebContext webContext, IUserContext userContext)
-        {
-            this.webContext = webContext;
-            this.userContext = userContext;
-            dict = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventReport");
-        }
+        public dynamic Dict { get; } = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventReport");
 
         public DateTime StartTime { get; private set; }
         public DateTime EndTime { get; private set; }
@@ -48,7 +41,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
 
         private void FillObjList()
         {
-            string itemText = userContext.Rights.ViewAll ? dict.AllObjItem : dict.AllAvailObjItem;
+            string itemText = userContext.Rights.ViewAll ? Dict.AllObjItem : Dict.AllAvailObjItem;
             ObjList.Add(new SelectListItem(itemText, "0"));
 
             foreach (ObjectItem objectItem in userContext.Objects)
