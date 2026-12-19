@@ -6,15 +6,15 @@ var pluginOptions = {
     eventDepth: 2
 };
 
-var viewHub = ViewHub.getInstance();
-var mainApi = new MainApi({ rootPath: viewHub.appEnv.rootPath });
-var errorTimeoutID = 0;
+const viewHub = ViewHub.getInstance();
+const mainApi = new MainApi({ rootPath: viewHub.appEnv.rootPath });
+let errorTimeoutID = 0;
 
 function showErrorBadge() {
     clearTimeout(errorTimeoutID);
     $("#spanErrorBadge").removeClass("hidden");
 
-    errorTimeoutID = setTimeout(function () {
+    errorTimeoutID = setTimeout(() => {
         $("#spanErrorBadge").addClass("hidden");
         errorTimeoutID = 0;
     }, ScadaUtils.ERROR_DISPLAY_DURATION);

@@ -7,11 +7,11 @@ const ALL_EVENTS_KEY = "Events.AllEvents";
 const START_DELAY = 550; // ms
 const POSTPONE_SCROLL_PERIOD = 10000; // ms
 
-var allEvents = false;
-var filterID = 0;
-var arcWriteTime = 0;
-var eventBeepTime = "";
-var scrollTimeoutID = 0;
+let allEvents = false;
+let filterID = 0;
+let arcWriteTime = 0;
+let eventBeepTime = "";
+let scrollTimeoutID = 0;
 
 function restoreFilter() {
     allEvents = ScadaUtils.getStorageItem(localStorage, ALL_EVENTS_KEY, "false") === "true";
@@ -29,13 +29,13 @@ function initTooltips() {
 };
 
 function bindEvents() {
-    $(window).on("resize", function () {
+    $(window).on("resize", () => {
         updateLayout();
     });
 
-    $("#spanAllEventsBtn").on("click", function () {
+    $("#spanAllEventsBtn").on("click", (event) => {
         // load all events
-        $(this).addClass("selected");
+        $(event.currentTarget).addClass("selected");
         $("#spanEventsByViewBtn").removeClass("selected");
 
         allEvents = true;
@@ -43,9 +43,9 @@ function bindEvents() {
         resetEvents();
     });
 
-    $("#spanEventsByViewBtn").on("click", function () {
+    $("#spanEventsByViewBtn").on("click", (event) => {
         // load events by view
-        $(this).addClass("selected");
+        $(event.currentTarget).addClass("selected");
         $("#spanAllEventsBtn").removeClass("selected");
 
         allEvents = false;
@@ -53,23 +53,25 @@ function bindEvents() {
         resetEvents();
     });
 
-    $("#spanPrintBtn").on("click", function () {
+    $("#spanPrintBtn").on("click", () => {
         // generate Excel workbook
-        location = allEvents
+        window.location = allEvents
             ? "Print/PrintAllEvents"
             : "Print/PrintEventsByView?viewID=" + viewHub.viewID;
     });
 
-    $("#tblEvents").on("click", function (event) {
-        let target = $(event.target);
-        if (target.is("td.ack i")) {
-            // show event acknowledgement dialog
-            let eventID = target.closest(".row-event").attr("data-id");
-            viewHub.features.eventAck.show(eventID);
-        }
+    $("#spanEventLogBtn").on("click", () => {
+        // go to event log
+        (window.parent ?? window).location = "EventLog";
     });
 
-    $("#divTableWrapper").on("mousemove wheel touchstart", function () {
+    $("#tblEvents").on("click", "td.ack i", (event) => {
+        // show event acknowledgement dialog
+        const eventID = $(event.currentTarget).closest(".row-event").attr("data-id");
+        viewHub.features.eventAck.show(eventID);
+    });
+
+    $("#divTableWrapper").on("mousemove wheel touchstart", () => {
         postponeScroll();
     });
 }
@@ -264,7 +266,7 @@ function scrollDownEvents(animate) {
     }
 }
 
-$(document).ready(function () {
+$(() => {
     restoreFilter();
     initTooltips();
     bindEvents();

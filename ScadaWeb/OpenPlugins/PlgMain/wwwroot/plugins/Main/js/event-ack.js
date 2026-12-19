@@ -6,14 +6,14 @@ const CLOSE_TIMEOUT = 1000;
 
 $(() => {
     // set event color
-    let eventColor = $("#tblEvent").attr("data-color");
+    const eventColor = $("#tblEvent").attr("data-color");
 
     if (eventColor) {
         $("#tblEvent td").css("color", eventColor);
     }
 
     // hide OK button
-    let modalManager = ModalManager.getInstance();
+    const modalManager = ModalManager.getInstance();
 
     if (!ackAllowed) {
         modalManager.setButtonVisible(window, ModalButton.OK, false);

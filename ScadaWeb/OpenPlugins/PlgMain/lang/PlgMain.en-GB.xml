@@ -95,6 +95,7 @@
     <Phrase key="spanAllEventsBtn">All Events</Phrase>
     <Phrase key="spanEventsByViewBtn">Events by View</Phrase>
     <Phrase key="spanPrintBtn_ToolTip">Export events</Phrase>
+    <Phrase key="spanEventLogBtn_ToolTip">Go to event log</Phrase>
     <Phrase key="spanErrorBadge">Error</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.Events.Js">

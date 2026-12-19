@@ -5,9 +5,9 @@ var closeModal = false;
 
 const CLOSE_TIMEOUT = 1000;
 
-$(document).ready(function () {
+$(() => {
     // hide Execute button
-    let modalManager = ModalManager.getInstance();
+    const modalManager = ModalManager.getInstance();
 
     if (hideExecBtn) {
         modalManager.setButtonVisible(window, ModalButton.EXEC, false);
@@ -26,13 +26,13 @@ $(document).ready(function () {
     }
 
     // send enumeration command
-    $("#divEnum button").on("click", function () {
-        $("#hidCmdEnum").val($(this).data("cmdval"));
+    $("#divEnum button").on("click", (event) => {
+        $("#hidCmdEnum").val($(event.currentTarget).data("cmdval"));
         $("form:first").submit();
     });
 
     // reset invalid state
-    $("input.is-invalid, textarea.is-invalid").on("input", function () {
-        $(this).removeClass("is-invalid");
+    $("input.is-invalid, textarea.is-invalid").on("input", (event) => {
+        $(event.currentTarget).removeClass("is-invalid");
     });
 });

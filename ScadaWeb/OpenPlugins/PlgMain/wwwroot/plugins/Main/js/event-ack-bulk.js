@@ -6,7 +6,7 @@ const CLOSE_TIMEOUT = 1000;
 
 $(() => {
     // hide OK button
-    let modalManager = ModalManager.getInstance();
+    const modalManager = ModalManager.getInstance();
 
     if (!ackAllowed) {
         modalManager.setButtonVisible(window, ModalButton.OK, false);

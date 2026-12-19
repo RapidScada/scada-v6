@@ -31,13 +31,13 @@ const DEFAULT_CELL_COLOR = "Black";
 const NEXT_TIME_SYMBOL = "*";
 const UPDATE_HIST_DATA_OFFSET = 500; // ms
 
-var localDate = "";
-var timeRange = null;
-var serverTime = null;
-var cnlListID = 0;
-var arcWriteTime = 0;
-var curCells = []; // array of CellMeta
-var histCols = []; // array of HistColMeta
+const curCells = []; // array of CellMeta
+const histCols = []; // array of HistColMeta
+let localDate = "";
+let timeRange = null;
+let serverTime = null;
+let cnlListID = 0;
+let arcWriteTime = 0;
 
 function prepare() {
     localDate = $("#localDate").val();
@@ -166,36 +166,36 @@ function initTooltips() {
 };
 
 function bindEvents() {
-    $(window).on("resize", function () {
+    $(window).on("resize", () => {
         updateLayout();
     });
 
-    $("#localDate").on("change", function () {
+    $("#localDate").on("change", () => {
         $("form:first").submit();
     });
 
-    $("#selStartTime, #selEndTime").on("change", function () {
+    $("#selStartTime, #selEndTime").on("change", () => {
         // update time range
         initTimeRange(true);
         setColVisibe();
     });
 
-    $("#spanPrintBtn").on("click", function () {
+    $("#spanPrintBtn").on("click", () => {
         // generate Excel workbook
-        location = "../Print/PrintTableView?viewID=" + viewID +
+        window.location = "../Print/PrintTableView?viewID=" + viewID +
             "&startTime=" + timeRange.startTime + "&endTime=" + timeRange.endTime;
     });
 
-    $(".item-link").on("click", function () {
+    $(".item-link").on("click", (event) => {
         // show chart
-        let cnlNum = $(this).closest(".row-item").attr("data-cnlnum");
+        let cnlNum = $(event.currentTarget).closest(".row-item").attr("data-cnlnum");
         let startDate = $("#localDate").val();
         viewHub.features.chart.show(cnlNum, startDate, chartArgs);
     });
 
-    $(".item-cmd").on("click", function () {
+    $(".item-cmd").on("click", (event) => {
         // show command dialog
-        let cnlNum = $(this).closest(".row-item").attr("data-cnlnum");
+        let cnlNum = $(event.currentTarget).closest(".row-item").attr("data-cnlnum");
         viewHub.features.command.show(cnlNum);
     });
 }
@@ -375,7 +375,7 @@ function displayCell(cellMeta, record, opt_subrecords) {
     }
 }
 
-$(document).ready(function () {
+$(() => {
     if ($("#frmTableView").length > 0) {
         prepare();
     } else {

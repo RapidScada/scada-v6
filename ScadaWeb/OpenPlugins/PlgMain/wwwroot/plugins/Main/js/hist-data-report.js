@@ -7,11 +7,11 @@ function hideErrorMessage() {
 }
 
 function reportValidityExtra() {
-    let errors = [];
+    const errors = [];
 
     // time range
-    let startTimeMs = Date.parse($("#txtStartTime").val());
-    let endTimeMs = Date.parse($("#txtEndTime").val());
+    const startTimeMs = Date.parse($("#txtStartTime").val());
+    const endTimeMs = Date.parse($("#txtEndTime").val());
 
     if (startTimeMs > endTimeMs) {
         errors.push(phrases.invalidPeriod);
@@ -20,7 +20,7 @@ function reportValidityExtra() {
     }
 
     // channel numbers
-    let cnlNums = ScadaUtils.parseRange($("#txtCnlNums").val());
+    const cnlNums = ScadaUtils.parseRange($("#txtCnlNums").val());
 
     if (!(cnlNums && cnlNums.length > 0)) {
         errors.push(phrases.invalidChannels);
@@ -40,7 +40,7 @@ function lockGenerateButton() {
     $("#btnGenerateReport").prop("disabled", true);
     $("#divWaitHint").removeClass("hidden");
 
-    setTimeout(function () {
+    setTimeout(() => {
         $("#btnGenerateReport").prop("disabled", false);
         $("#divWaitHint").addClass("hidden");
     }, ScadaUtils.BUTTON_LOCK_DURATION);
@@ -55,7 +55,7 @@ function getReportUrl() {
 }
 
 $(document).ready(function () {
-    $("#btnGenerateReport").on("click", function () {
+    $("#btnGenerateReport").on("click", () => {
         hideErrorMessage();
 
         if ($("#frmReportArgs")[0].reportValidity() && reportValidityExtra()) {
@@ -66,11 +66,11 @@ $(document).ready(function () {
         return false;
     });
 
-    $("#btnSelectCnls").on("click", function () {
-        let dialogs = new Dialogs("../");
-        let txtCnlNums = $("#txtCnlNums");
+    $("#btnSelectCnls").on("click", () => {
+        const dialogs = new Dialogs("../");
+        const txtCnlNums = $("#txtCnlNums");
 
-        dialogs.selectChannels(txtCnlNums.val(), function (result) {
+        dialogs.selectChannels(txtCnlNums.val(), (result) => {
             if (result) {
                 txtCnlNums.val(result.cnlNums);
             }
