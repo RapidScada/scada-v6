@@ -24,8 +24,9 @@ function restoreFilter() {
 }
 
 function initTooltips() {
-    new bootstrap.Tooltip(document.getElementById("spanPrintBtn"));
-    new bootstrap.Tooltip(document.getElementById("spanInfoBtn"));
+    $("#divToolbar [data-bs-toggle='tooltip']").each((index, element) => {
+        new bootstrap.Tooltip(element);
+    });
 };
 
 function bindEvents() {
@@ -58,11 +59,6 @@ function bindEvents() {
         window.location = allEvents
             ? "Print/PrintAllEvents"
             : "Print/PrintEventsByView?viewID=" + viewHub.viewID;
-    });
-
-    $("#spanEventLogBtn").on("click", () => {
-        // go to event log
-        (window.parent ?? window).location = "EventLog";
     });
 
     $("#tblEvents").on("click", "td.ack i", (event) => {
