@@ -45,17 +45,18 @@
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLogModel">
     <Phrase key="PageTitle">Event Log</Phrase>
-    <Phrase key="optAllObjects">-- All objects --</Phrase>
-    <Phrase key="optAnyStatus">Any status</Phrase>
-    <Phrase key="optAnySeverity">Any severity</Phrase>
-    <Phrase key="optAnyAck">Any ack status</Phrase>
-    <Phrase key="optUnack">Unacknowledged</Phrase>
-    <Phrase key="optAck">Acknowledged</Phrase>
+    <Phrase key="InvalidPeriod">The start date must be less than or equal to the end date.</Phrase>
+    <Phrase key="PeriodTooLong">The maximum period duration is {0} days.</Phrase>
+    <Phrase key="SeverityFormat">{0} or higher</Phrase>
+    <Phrase key="AllObjectsItem">All objects</Phrase>
+    <Phrase key="AnyStatusItem">Any status</Phrase>
+    <Phrase key="AnySeverityItem">Any severity</Phrase>
+    <Phrase key="AnyAckItem">Any ack status</Phrase>
+    <Phrase key="UnackItem">Unacknowledged</Phrase>
+    <Phrase key="AckItem">Acknowledged</Phrase>
     <Phrase key="btnAckSelected">Acknowledge</Phrase>
     <Phrase key="btnRefreshEvents">Refresh</Phrase>
     <Phrase key="btnExportEvents">Export</Phrase>
-    <Phrase key="InvalidPeriod">The start date must be less than or equal to the end date.</Phrase>
-    <Phrase key="PeriodTooLong">The maximum period duration is {0} days.</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLogModel.EventLogTable">
     <Phrase key="TimeCol">Date and Time</Phrase>

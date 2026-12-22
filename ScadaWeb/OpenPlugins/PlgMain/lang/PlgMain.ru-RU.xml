@@ -45,17 +45,18 @@
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLogModel">
     <Phrase key="PageTitle">Журнал событий</Phrase>
-    <Phrase key="optAllObjects">-- Все объекты --</Phrase>
-    <Phrase key="optAnyStatus">Статус любой</Phrase>
-    <Phrase key="optAnySeverity">Серьёзность любая</Phrase>
-    <Phrase key="optAnyAck">Квитирование любое</Phrase>
-    <Phrase key="optUnack">Не квитированные</Phrase>
-    <Phrase key="optAck">Квитированные</Phrase>
+    <Phrase key="SeverityFormat">{0} или выше</Phrase>
+    <Phrase key="InvalidPeriod">Дата начала должна быть меньше или равна дате окончания.</Phrase>
+    <Phrase key="PeriodTooLong">Максимальная продолжительность периода {0} дн.</Phrase>
+    <Phrase key="AllObjectsItem">Все объекты</Phrase>
+    <Phrase key="AnyStatusItem">Статус любой</Phrase>
+    <Phrase key="AnySeverityItem">Серьёзность любая</Phrase>
+    <Phrase key="AnyAckItem">Квитирование любое</Phrase>
+    <Phrase key="UnackItem">Не квитированные</Phrase>
+    <Phrase key="AckItem">Квитированные</Phrase>
     <Phrase key="btnAckSelected">Квитировать</Phrase>
     <Phrase key="btnRefreshEvents">Обновить</Phrase>
     <Phrase key="btnExportEvents">Экспорт</Phrase>
-    <Phrase key="InvalidPeriod">Дата начала должна быть меньше или равна дате окончания.</Phrase>
-    <Phrase key="PeriodTooLong">Максимальная продолжительность периода {0} дн.</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLogModel.EventLogTable">
     <Phrase key="TimeCol">Дата и время</Phrase>

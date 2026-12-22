@@ -41,7 +41,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
         [BindProperty]
         public int Status { get; set; }
         [BindProperty]
-        public string Severity { get; set; }
+        public int MaxSeverity { get; set; }
         [BindProperty]
         public int AckItemIndex { get; set; }
         [BindProperty]
@@ -56,7 +56,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             EndTime = StartTime.AddDays(1.0);
             ObjNum = 0;
             Status = -1;
-            Severity = "";
+            MaxSeverity = 0;
             AckItemIndex = 0;
             PageIndex = 0;
             PageSize = this.GetPageCookie(PageSizeCookieName, PaginatedList.DefaultPageSize);
@@ -132,9 +132,9 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
                 dataFilter.AddCondition("CnlStat", FilterOperator.Equals, Status);
             }
 
-            if (!string.IsNullOrEmpty(Severity))
+            if (MaxSeverity > 0)
             {
-                dataFilter.AddCondition("Severity", FilterOperator.Between, ParseSeveriryRange(Severity));
+                dataFilter.AddCondition("Severity", FilterOperator.Between, [1, MaxSeverity]);
             }
 
             if (AckItemIndex > 0)
@@ -145,14 +145,6 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             }
 
             return dataFilter;
-        }
-
-        private static int[] ParseSeveriryRange(string s)
-        {
-            string[] parts = s.Split('-');
-            return parts.Length >= 2 && int.TryParse(parts[0], out int min) && int.TryParse(parts[1], out int max)
-                ? [min, max]
-                : [0, 0];
         }
 
         private bool ValidateTimeRange(out string errMsg)
@@ -208,13 +200,26 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             });
         }
 
-        public static IEnumerable<SelectListItem> GetSeverityItems()
+        public IEnumerable<SelectListItem> GetSeverityItems()
         {
-            return SeverityRange.All.Select(sr => new SelectListItem
-            {
-                Text = sr.ToString(),
-                Value = sr.ToRangeString()
-            });
+            return
+                [
+                    new SelectListItem
+                    {
+                        Text = SeverityRange.Critical.Name,
+                        Value = SeverityRange.Critical.Max.ToString()
+                    },
+                    new SelectListItem
+                    {
+                        Text = string.Format(Dict.SeverityFormat, SeverityRange.Major.Name),
+                        Value = SeverityRange.Major.Max.ToString()
+                    },
+                    new SelectListItem
+                    {
+                        Text = string.Format(Dict.SeverityFormat, SeverityRange.Minor.Name),
+                        Value = SeverityRange.Minor.Max.ToString()
+                    }
+                ];
         }
 
         public PaginatedList<EventPair> GetPaginatedEvents(bool clearCache)

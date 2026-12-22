@@ -32,18 +32,18 @@
         <span class="align-self-center">&ndash;</span>
         <input type="datetime-local" id="txtEndTime" class="form-control w-auto" required asp-for="EndTime" asp-format="{0:yyyy-MM-ddTHH:mm}" />
         <select id="selObj" class="form-select w-auto" required asp-for="ObjNum" asp-items="Model.GetObjectItems()">
-            <option value="0">@dict.optAllObjects</option>
+            <option value="0">@dict.AllObjectsItem</option>
         </select>
         <select id="selStatus" class="form-select w-auto" required asp-for="Status" asp-items="Model.GetStatusItems()">
-            <option value="-1">@dict.optAnyStatus</option>
+            <option value="-1">@dict.AnyStatusItem</option>
         </select>
-        <select id="selSeverity" class="form-select w-auto" required asp-for="Severity" asp-items="EventLogModel.GetSeverityItems()">
-            <option value="">@dict.optAnySeverity</option>
+        <select id="selMaxSeverity" class="form-select w-auto" required asp-for="MaxSeverity" asp-items="Model.GetSeverityItems()">
+            <option value="0">@dict.AnySeverityItem</option>
         </select>
         <select id="selAck" class="form-select w-auto" required asp-for="AckItemIndex">
-            <option value="0">@dict.optAnyAck</option>
-            <option value="1">@dict.optUnack</option>
-            <option value="2">@dict.optAck</option>
+            <option value="0">@dict.AnyAckItem</option>
+            <option value="1">@dict.UnackItem</option>
+            <option value="2">@dict.AckItem</option>
         </select>
         <button type="button" id="btnAckSelected" class="btn btn-outline-primary" disabled><i class="fa-solid fa-check-double"></i> @dict.btnAckSelected</button>
         <button type="button" id="btnRefreshEvents" class="btn btn-outline-primary"><i class="fa-solid fa-rotate"></i> @dict.btnRefreshEvents</button>
