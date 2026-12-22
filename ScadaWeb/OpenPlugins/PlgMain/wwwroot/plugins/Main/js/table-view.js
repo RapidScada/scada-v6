@@ -160,8 +160,12 @@ function setColVisibe() {
 }
 
 function initTooltips() {
-    $("[data-bs-toggle='tooltip']").each(function () {
-        return new bootstrap.Tooltip($(this)[0]);
+    $("#divToolbar [data-bs-toggle='tooltip']").each((index, element) => {
+        new bootstrap.Tooltip(element);
+    });
+
+    $(".item-icon [data-bs-toggle='tooltip']").each((index, element) => {
+        new bootstrap.Tooltip(element);
     });
 };
 
