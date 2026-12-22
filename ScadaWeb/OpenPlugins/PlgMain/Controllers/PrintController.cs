@@ -195,19 +195,19 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
         /// Generates an event report.
         /// </summary>
         public IActionResult PrintEventReport(DateTime startTime, DateTime endTime,
-            string archive, int objNum, IntRange severities)
+            string archive, int? objNum, int? cnlStat, int? minSeverity, int? maxSeverity, bool? ack)
         {
             IList<int> objNums;
 
-            if (objNum <= 0)
+            if (!objNum.HasValue || objNum.Value <= 0)
             {
                 objNums = userContext.Rights.ViewAll
                     ? null // all objects
                     : userContext.Rights.GetAvailableObjs().ToArray();
             }
-            else if (webContext.ConfigDatabase.ObjTable.PkExists(objNum))
+            else if (webContext.ConfigDatabase.ObjTable.PkExists(objNum.Value))
             {
-                objNums = webContext.ConfigDatabase.GetObjNumHierarchy(objNum, userContext.Rights);
+                objNums = webContext.ConfigDatabase.GetObjNumHierarchy(objNum.Value, userContext.Rights);
             }
             else
             {
@@ -221,9 +221,9 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
                 StartTime = userContext.ConvertTimeToUtc(startTime),
                 EndTime = userContext.ConvertTimeToUtc(endTime),
                 MaxPeriod = pluginContext.Options.MaxReportPeriod,
-                ArchiveCode = archive,
+                ArchiveCode = ScadaUtils.FirstNonEmpty(archive, pluginContext.Options.EventArchiveCode),
                 ObjNums = objNums,
-                Severities = severities
+                //Severities = severities
             };
 
             return File(

@@ -105,7 +105,7 @@ class EventLogTableForm extends TableFormAsync {
         return EventReportUtils.getReportUrl({
             startTime: $("#txtStartTime").val(),
             endTime: $("#txtEndTime").val(),
-            archive: $("#hidArchive").val(),
+            archive: "",
             objNum: Number.parseInt($("#selObj").val()),
             cnlStat: Number.parseInt($("#selStatus").val()),
             minSeverity: maxSeverity > 0 ? 1 : 0,

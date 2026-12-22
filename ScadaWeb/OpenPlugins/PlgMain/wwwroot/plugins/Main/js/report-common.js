@@ -15,7 +15,10 @@ class EventReportUtils {
         const searchParams = new URLSearchParams();
         searchParams.append("startTime", mergedFilter.startTime);
         searchParams.append("endTime", mergedFilter.endTime);
-        searchParams.append("archive", mergedFilter.archive);
+
+        if (mergedFilter.archive) {
+            searchParams.append("archive", mergedFilter.archive);
+        }
 
         if (Number.isFinite(mergedFilter.objNum) && mergedFilter.objNum > 0) {
             searchParams.append("objNum", mergedFilter.objNum);
