@@ -26,7 +26,8 @@ class EventLogTableForm extends TableFormAsync {
         });
 
         $("#btnExportEvents").on("click", () => {
-
+            // generate report
+            window.location = this._getReportUrl();
         });
 
         $("#divTableWrapper")
@@ -97,6 +98,20 @@ class EventLogTableForm extends TableFormAsync {
 
     _disableAckButton(value) {
         $("#btnAckSelected").prop("disabled", value);
+    }
+
+    _getReportUrl() {
+        const maxSeverity = Number.parseInt($("#selMaxSeverity").val());
+        return EventReportUtils.getReportUrl({
+            startTime: $("#txtStartTime").val(),
+            endTime: $("#txtEndTime").val(),
+            archive: $("#hidArchive").val(),
+            objNum: Number.parseInt($("#selObj").val()),
+            cnlStat: Number.parseInt($("#selStatus").val()),
+            minSeverity: maxSeverity > 0 ? 1 : 0,
+            maxSeverity: maxSeverity,
+            ack: $("#selAck").val()
+        });
     }
 }
 

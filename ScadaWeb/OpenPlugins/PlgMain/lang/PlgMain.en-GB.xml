@@ -73,14 +73,20 @@
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventReport">
     <Phrase key="PageTitle">Event Report</Phrase>
-    <Phrase key="AllObjItem">-- All objects --</Phrase>
-    <Phrase key="AllAvailObjItem">-- All available objects --</Phrase>
-    <Phrase key="NotSpecifiedItem">-- Not specified --</Phrase>
+    <Phrase key="SeverityFormat">{0} or higher</Phrase>
+    <Phrase key="AllObjectsItem">All objects</Phrase>
+    <Phrase key="AnyStatusItem">Any status</Phrase>
+    <Phrase key="AnySeverityItem">Any severity</Phrase>
+    <Phrase key="AnyAckItem">Any ack status</Phrase>
+    <Phrase key="UnackItem">Unacknowledged</Phrase>
+    <Phrase key="AckItem">Acknowledged</Phrase>
     <Phrase key="lblStartTime">From</Phrase>
     <Phrase key="lblEndTime">To</Phrase>
     <Phrase key="lblArchive">Archive</Phrase>
     <Phrase key="lblObj">Object</Phrase>
+    <Phrase key="lblStatus">Status</Phrase>
     <Phrase key="lblSeverity">Severity</Phrase>
+    <Phrase key="lblAck">Acknowledgement</Phrase>
     <Phrase key="btnGenerateReport">Download Report</Phrase>
     <Phrase key="divWaitHint">Generating report. Please wait...</Phrase>
   </Dictionary>
@@ -149,7 +155,6 @@
     <Phrase key="InvalidPeriod">The start date must be less than or equal to the end date.</Phrase>
     <Phrase key="PeriodTooLong">The maximum period duration is {0} days.</Phrase>
     <Phrase key="InvalidChannels">Invalid channel numbers.</Phrase>
-    <Phrase key="NoSeverity">No severity selected.</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Report.EventReportBuilder">
     <Phrase key="GeneralTitleFormat">Events, {0} - {1}</Phrase>

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Scada.Data.Const;
 using Scada.Data.Entities;
+using Scada.Data.Models;
 using Scada.Lang;
 using Scada.Web.Plugins.PlgMain.Report;
 using Scada.Web.Services;
@@ -21,45 +22,68 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
         IUserContext userContext) : PageModel
     {
         public dynamic Dict { get; } = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventReport");
-
         public DateTime StartTime { get; private set; }
         public DateTime EndTime { get; private set; }
-        public List<SelectListItem> ArchiveList { get; private set; } = new();
-        public List<SelectListItem> ObjList { get; private set; } = new();
 
 
-        private void FillArchiveList()
+        public IEnumerable<SelectListItem> GetArchiveItems()
         {
-            foreach (Archive archive in webContext.ConfigDatabase.ArchiveTable
+            return webContext.ConfigDatabase.ArchiveTable
                 .Where(a => a.ArchiveKindID == ArchiveKindID.Events)
-                .OrderBy(a => a.Name))
-            {
-                ArchiveList.Add(new SelectListItem(archive.Name, archive.Code,
-                    archive.Code == EventReportBuilder.DefaultArchiveCode));
-            }
+                .OrderBy(a => a.Name)
+                .Select(a => new SelectListItem
+                {
+                    Text = a.Name,
+                    Value = a.Code,
+                    Selected = a.Code == EventReportBuilder.DefaultArchiveCode
+                });
         }
 
-        private void FillObjList()
+        public IEnumerable<SelectListItem> GetObjectItems()
         {
-            string itemText = userContext.Rights.ViewAll ? Dict.AllObjItem : Dict.AllAvailObjItem;
-            ObjList.Add(new SelectListItem(itemText, "0"));
-
-            foreach (ObjectItem objectItem in userContext.Objects)
+            return userContext.Objects.Select(o => new SelectListItem
             {
-                ObjList.Add(new SelectListItem(
-                    objectItem.Text,
-                    objectItem.ObjNum.ToString(),
-                    false,
-                    !objectItem.Right.View));
-            }
+                Text = o.Text,
+                Value = o.ObjNum.ToString(),
+                Disabled = !o.Right.View
+            });
+        }
+
+        public IEnumerable<SelectListItem> GetStatusItems()
+        {
+            return webContext.ConfigDatabase.CnlStatusTable.Enumerate().Select(cs => new SelectListItem
+            {
+                Text = cs.Name,
+                Value = cs.CnlStatusID.ToString()
+            });
+        }
+
+        public IEnumerable<SelectListItem> GetSeverityItems()
+        {
+            return
+                [
+                    new SelectListItem
+                    {
+                        Text = SeverityRange.Critical.Name,
+                        Value = SeverityRange.Critical.Max.ToString()
+                    },
+                    new SelectListItem
+                    {
+                        Text = string.Format(Dict.SeverityFormat, SeverityRange.Major.Name),
+                        Value = SeverityRange.Major.Max.ToString()
+                    },
+                    new SelectListItem
+                    {
+                        Text = string.Format(Dict.SeverityFormat, SeverityRange.Minor.Name),
+                        Value = SeverityRange.Minor.Max.ToString()
+                    }
+                ];
         }
 
         public void OnGet()
         {
             StartTime = userContext.ConvertTimeFromUtc(DateTime.UtcNow).Date;
             EndTime = StartTime.AddDays(1.0);
-            FillArchiveList();
-            FillObjList();
         }
     }
 }

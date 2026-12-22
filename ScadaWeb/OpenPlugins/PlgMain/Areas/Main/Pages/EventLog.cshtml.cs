@@ -43,7 +43,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
         [BindProperty]
         public int MaxSeverity { get; set; }
         [BindProperty]
-        public int AckItemIndex { get; set; }
+        public string Ack { get; set; }
         [BindProperty]
         public int PageIndex { get; set; }
         [BindProperty]
@@ -57,7 +57,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             ObjNum = 0;
             Status = -1;
             MaxSeverity = 0;
-            AckItemIndex = 0;
+            Ack = "";
             PageIndex = 0;
             PageSize = this.GetPageCookie(PageSizeCookieName, PaginatedList.DefaultPageSize);
         }
@@ -137,11 +137,9 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
                 dataFilter.AddCondition("Severity", FilterOperator.Between, [1, MaxSeverity]);
             }
 
-            if (AckItemIndex > 0)
+            if (!string.IsNullOrEmpty(Ack))
             {
-                // 1 => false
-                // 2 => true
-                dataFilter.AddCondition("Ack", FilterOperator.Equals, AckItemIndex >= 2);
+                dataFilter.AddCondition("Ack", FilterOperator.Equals, Ack == "true");
             }
 
             return dataFilter;

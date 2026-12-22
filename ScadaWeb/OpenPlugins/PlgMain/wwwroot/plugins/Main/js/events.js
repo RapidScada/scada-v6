@@ -1,6 +1,6 @@
 ﻿// Depends on jquery, scada-common.js, view-hub.js, main-api.js, table-common.js
 
-// The variables below are set in Events.cshtml
+// Set in *.cshtml
 var phrases = {};
 
 const ALL_EVENTS_KEY = "Events.AllEvents";
@@ -55,7 +55,7 @@ function bindEvents() {
     });
 
     $("#spanPrintBtn").on("click", () => {
-        // generate Excel workbook
+        // generate report
         window.location = allEvents
             ? "Print/PrintAllEvents"
             : "Print/PrintEventsByView?viewID=" + viewHub.viewID;

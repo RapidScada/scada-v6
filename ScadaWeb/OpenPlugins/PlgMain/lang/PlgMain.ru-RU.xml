@@ -73,14 +73,20 @@
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventReport">
     <Phrase key="PageTitle">Отчёт по событиям</Phrase>
-    <Phrase key="AllObjItem">-- Все объекты --</Phrase>
-    <Phrase key="AllAvailObjItem">-- Все доступные объекты --</Phrase>
-    <Phrase key="NotSpecifiedItem">-- Не задана --</Phrase>
+    <Phrase key="SeverityFormat">{0} или выше</Phrase>
+    <Phrase key="AllObjectsItem">Все объекты</Phrase>
+    <Phrase key="AnyStatusItem">Статус любой</Phrase>
+    <Phrase key="AnySeverityItem">Серьёзность любая</Phrase>
+    <Phrase key="AnyAckItem">Квитирование любое</Phrase>
+    <Phrase key="UnackItem">Не квитированные</Phrase>
+    <Phrase key="AckItem">Квитированные</Phrase>
     <Phrase key="lblStartTime">Начало</Phrase>
     <Phrase key="lblEndTime">Окончание</Phrase>
     <Phrase key="lblArchive">Архив</Phrase>
     <Phrase key="lblObj">Объект</Phrase>
+    <Phrase key="lblStatus">Статус</Phrase>
     <Phrase key="lblSeverity">Серьёзность</Phrase>
+    <Phrase key="lblAck">Квитирование</Phrase>
     <Phrase key="btnGenerateReport">Скачать отчёт</Phrase>
     <Phrase key="divWaitHint">Отчёт генерируется. Пожалуйста, подождите...</Phrase>
   </Dictionary>
@@ -149,7 +155,6 @@
     <Phrase key="InvalidPeriod">Дата начала должна быть меньше или равна дате окончания.</Phrase>
     <Phrase key="PeriodTooLong">Максимальная продолжительность периода {0} дн.</Phrase>
     <Phrase key="InvalidChannels">Некорректные номера каналов.</Phrase>
-    <Phrase key="NoSeverity">Серьёзность не выбрана.</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Report.EventReportBuilder">
     <Phrase key="GeneralTitleFormat">События, {0} - {1}</Phrase>

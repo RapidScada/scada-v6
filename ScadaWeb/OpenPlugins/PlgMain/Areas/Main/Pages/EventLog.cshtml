@@ -17,6 +17,7 @@
     <script src="~/js/components/table-form.js" asp-append-version="true"></script>
     <script src="~/js/view-hub.js" asp-append-version="true"></script>
     <script src="~/plugins/Main/js/main-api.js" asp-append-version="true"></script>
+    <script src="~/plugins/Main/js/report-common.js" asp-append-version="true"></script>
     <script src="~/plugins/Main/js/event-log.js" asp-append-version="true"></script>
     <script>
         tableFormPhrases = @WebUtils.DictionaryToJs(WebDictKey.TableFormsJs);
@@ -28,6 +29,7 @@
 <form id="frmEventLog" method="post" class="rs-table-form">
     <div class="btn-toolbar mb-3 gap-2 rs-table-toolbar">
         <button type="submit" onclick="return false" hidden>Submit</button>
+        <input type="hidden" id="hidArchive" value="@pluginContext.Options.EventArchiveCode" />
         <input type="datetime-local" id="txtStartTime" class="form-control w-auto" required asp-for="StartTime" asp-format="{0:yyyy-MM-ddTHH:mm}" />
         <span class="align-self-center">&ndash;</span>
         <input type="datetime-local" id="txtEndTime" class="form-control w-auto" required asp-for="EndTime" asp-format="{0:yyyy-MM-ddTHH:mm}" />
@@ -40,10 +42,10 @@
         <select id="selMaxSeverity" class="form-select w-auto" required asp-for="MaxSeverity" asp-items="Model.GetSeverityItems()">
             <option value="0">@dict.AnySeverityItem</option>
         </select>
-        <select id="selAck" class="form-select w-auto" required asp-for="AckItemIndex">
-            <option value="0">@dict.AnyAckItem</option>
-            <option value="1">@dict.UnackItem</option>
-            <option value="2">@dict.AckItem</option>
+        <select id="selAck" class="form-select w-auto" asp-for="Ack">
+            <option value="">@dict.AnyAckItem</option>
+            <option value="false">@dict.UnackItem</option>
+            <option value="true">@dict.AckItem</option>
         </select>
         <button type="button" id="btnAckSelected" class="btn btn-outline-primary" disabled><i class="fa-solid fa-check-double"></i> @dict.btnAckSelected</button>
         <button type="button" id="btnRefreshEvents" class="btn btn-outline-primary"><i class="fa-solid fa-rotate"></i> @dict.btnRefreshEvents</button>

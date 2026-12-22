@@ -1,9 +1,15 @@
-﻿// The variables below are set in EventReport.cshtml
+﻿// Set in *.cshtml
 var phrases = {};
 var maxReportPeriod = 0;
 
+function showErrorMessage(errors) {
+    $("#divErrorMessage")
+        .html(errors.join("<br />"))
+        .prop("hidden", false);
+}
+
 function hideErrorMessage() {
-    $("#divErrorMessage").addClass("hidden");
+    $("#divErrorMessage").prop("hidden", true);
 }
 
 function reportValidityExtra() {
@@ -19,15 +25,8 @@ function reportValidityExtra() {
         errors.push(ScadaUtils.formatString(phrases.periodTooLong, maxReportPeriod));
     }
 
-    // severity
-    if (!isSeveritySelected()) {
-        errors.push(phrases.noSeverity);
-    }
-
     if (errors.length > 0) {
-        $("#divErrorMessage")
-            .html(errors.join("<br />"))
-            .removeClass("hidden");
+        showErrorMessage(errors);
         return false;
     } else {
         return true;
@@ -36,71 +35,36 @@ function reportValidityExtra() {
 
 function lockGenerateButton() {
     $("#btnGenerateReport").prop("disabled", true);
-    $("#divWaitHint").removeClass("hidden");
+    $("#divWaitHint").prop("hidden", false);
 
-    setTimeout(function () {
+    setTimeout(() => {
         $("#btnGenerateReport").prop("disabled", false);
-        $("#divWaitHint").addClass("hidden");
+        $("#divWaitHint").prop("hidden", true);
     }, ScadaUtils.BUTTON_LOCK_DURATION);
 }
 
-function isSeveritySelected() {
-    let isSelected = false;
-
-    $("#ulSeverity input:checkbox").each(function () {
-        if ($(this).prop("checked")) {
-            isSelected = true;
-            return false; // break loop
-        }
-    });
-
-    return isSelected;
-}
-
-function getSeverityRange() {
-    let anySeverity = true;
-    let severityArr = [];
-
-    $("#ulSeverity input:checkbox").each(function () {
-        if ($(this).prop("checked")) {
-            severityArr.push($(this).val());
-        } else {
-            anySeverity = false;
-        }
-    });
-
-    return anySeverity ? "" : severityArr.join(",");
-}
-
 function getReportUrl() {
-    let reportUrl = "Print/PrintEventReport" +
-        "?startTime=" + $("#txtStartTime").val() +
-        "&endTime=" + $("#txtEndTime").val() +
-        "&archive=" + $("#selArchive option:selected").val();
-
-    let obj = $("#selObj option:selected").val();
-    let sev = getSeverityRange();
-
-    if (obj && obj !== "0") {
-        reportUrl += "&objNum=" + obj;
-    }
-
-    if (sev) {
-        reportUrl += "&severities=" + sev;
-    }
-
-    return reportUrl;
+    const maxSeverity = Number.parseInt($("#selMaxSeverity").val());
+    return EventReportUtils.getReportUrl({
+        startTime: $("#txtStartTime").val(),
+        endTime: $("#txtEndTime").val(),
+        archive: $("#selArchive").val(),
+        objNum: Number.parseInt($("#selObj").val()),
+        cnlStat: Number.parseInt($("#selStatus").val()),
+        minSeverity: maxSeverity > 0 ? 1 : 0,
+        maxSeverity: maxSeverity,
+        ack: $("#selAck").val()
+    });
 }
 
-$(document).ready(function () {
-    $("#btnGenerateReport").on("click", function () {
+$(() => {
+    $("#btnGenerateReport").on("click", (event) => {
+        event.preventDefault();
         hideErrorMessage();
 
         if ($("#frmReportArgs")[0].reportValidity() && reportValidityExtra()) {
             lockGenerateButton();
-            location = getReportUrl();
+            window.location = getReportUrl();
         }
-
-        return false;
     });
 });

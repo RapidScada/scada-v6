@@ -21,7 +21,7 @@ class HistColMeta {
     }
 }
 
-// The variables below are set in TableView.cshtml
+// Set in *.cshtml
 var viewID = 0;
 var chartArgs = "";
 
@@ -185,7 +185,7 @@ function bindEvents() {
     });
 
     $("#spanPrintBtn").on("click", () => {
-        // generate Excel workbook
+        // generate report
         window.location = "../Print/PrintTableView?viewID=" + viewID +
             "&startTime=" + timeRange.startTime + "&endTime=" + timeRange.endTime;
     });
@@ -212,11 +212,11 @@ function updateLayout() {
 };
 
 function showLoadingBadge() {
-    $("#spanLoadingBadge").removeClass("hidden");
+    $("#spanLoadingBadge").prop("hidden", false);
 }
 
 function hideLoadingBadge() {
-    $("#spanLoadingBadge").addClass("hidden");
+    $("#spanLoadingBadge").prop("hidden", true);
 }
 
 function startUpdatingCurData() {

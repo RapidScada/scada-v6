@@ -9,6 +9,7 @@
 }
 
 @section Scripts {
+    <script src="~/plugins/Main/js/report-common.js" asp-append-version="true"></script>
     <script src="~/plugins/Main/js/event-report.js" asp-append-version="true"></script>
     <script>
         maxReportPeriod = @pluginContext.Options.MaxReportPeriod;
@@ -19,7 +20,7 @@
 <h1>@dict.PageTitle</h1>
 
 <form id="frmReportArgs" method="post" class="report-args">
-    <div id="divErrorMessage" class="alert alert-danger hidden">Error Message</div>
+    <div id="divErrorMessage" class="alert alert-danger" hidden>Error Message</div>
     <div class="mb-3">
         <label id="lblStartTime" for="txtStartTime" class="form-label">@dict.lblStartTime</label>
         <input type="datetime-local" id="txtStartTime" class="form-control" required asp-for="StartTime" asp-format="{0:yyyy-MM-ddTHH:mm}" />
@@ -30,35 +31,36 @@
     </div>
     <div class="mb-3">
         <label id="lblArchive" for="selArchive" class="form-label">@dict.lblArchive</label>
-        <select id="selArchive" class="form-select" required asp-items="Model.ArchiveList"></select>
+        <select id="selArchive" class="form-select" required asp-items="Model.GetArchiveItems()"></select>
     </div>
     <div class="mb-3">
         <label id="lblObj" for="selObj" class="form-label">@dict.lblObj</label>
-        <select id="selObj" class="form-select" required asp-items="Model.ObjList"></select>
+        <select id="selObj" class="form-select" required asp-items="Model.GetObjectItems()">
+            <option value="0">@dict.AllObjectsItem</option>
+        </select>
     </div>
     <div class="mb-3">
-        <label id="lblSeverity" for="ulSeverity" class="form-label">@dict.lblSeverity</label>
-        <ul id="ulSeverity" class="list-group">
-            <li class="list-group-item">
-                <input type="checkbox" id="chkCriticalSeverity" class="form-check-input me-1" value="@SeverityRange.Critical.ToRangeString()" checked>
-                <label class="form-check-label stretched-link" for="chkCriticalSeverity">@SeverityRange.Critical.ToString()</label>
-            </li>
-            <li class="list-group-item">
-                <input type="checkbox" id="chkMajorSeverity" class="form-check-input me-1" value="@SeverityRange.Major.ToRangeString()" checked>
-                <label class="form-check-label stretched-link" for="chkMajorSeverity">@SeverityRange.Major.ToString()</label>
-            </li>
-            <li class="list-group-item">
-                <input type="checkbox" id="chkMinorSeverity" class="form-check-input me-1" value="@SeverityRange.Minor.ToRangeString()" checked>
-                <label class="form-check-label stretched-link" for="chkMinorSeverity">@SeverityRange.Minor.ToString()</label>
-            </li>
-            <li class="list-group-item">
-                <input type="checkbox" id="chkInfoSeverity" class="form-check-input me-1" value="@SeverityRange.Info.ToRangeString()" checked>
-                <label class="form-check-label stretched-link" for="chkInfoSeverity">@SeverityRange.Info.ToString()</label>
-            </li>
-        </ul>
+        <label id="lblStatus" for="selStatus" class="form-label">@dict.lblStatus</label>
+        <select id="selStatus" class="form-select" required asp-items="Model.GetStatusItems()">
+            <option value="-1">@dict.AnyStatusItem</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label id="lblSeverity" for="selMaxSeverity" class="form-label">@dict.lblSeverity</label>
+        <select id="selMaxSeverity" class="form-select" required asp-items="Model.GetSeverityItems()">
+            <option value="0">@dict.AnySeverityItem</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label id="lblAck" for="selAck" class="form-label">@dict.lblAck</label>
+        <select id="selAck" class="form-select">
+            <option value="">@dict.AnyAckItem</option>
+            <option value="false">@dict.UnackItem</option>
+            <option value="true">@dict.AckItem</option>
+        </select>
     </div>
     <div class="mb-3">
         <button type="submit" id="btnGenerateReport" class="btn btn-primary">@dict.btnGenerateReport</button>
-        <div id="divWaitHint" class="form-text hidden">@dict.divWaitHint</div>
+        <div id="divWaitHint" class="form-text" hidden>@dict.divWaitHint</div>
     </div>
 </form>
