@@ -3,6 +3,7 @@
 
 using Scada;
 using Scada.Data.Queues;
+using Scada.Lang;
 using Scada.Log;
 using Scada.Server.Lang;
 using System.Diagnostics;
@@ -25,6 +26,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         private readonly int flushInterval;
         private readonly int maxQueueSize;
         private readonly ManualResetEventSlim stopEvent;
+        private readonly CancellationTokenSource cancellationSource;
         private Thread thread;
         private volatile bool terminated;
         private bool closed;
@@ -46,6 +48,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
             this.flushInterval = Math.Max(flushInterval, 0);
             this.maxQueueSize = Math.Max(maxQueueSize, 1000);
             stopEvent = new ManualResetEventSlim(false);
+            cancellationSource = new CancellationTokenSource();
             terminated = false;
             closed = false;
             lastCommitTicks = DateTime.MinValue.Ticks;
@@ -71,7 +74,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         public QueueStats Stats { get; }
 
         /// <summary>
-        /// Gets the number of queued items.
+        /// Gets the number of queued items, including items being written.
         /// </summary>
         public int Count
         {
@@ -147,9 +150,10 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         }
 
         /// <summary>
-        /// Removes and returns the next batch of items.
+        /// Returns a copy of the next batch without removing it from the queue.
+        /// The items remain counted toward the queue limit until the write succeeds.
         /// </summary>
-        private List<IotDbWriteItem> DequeueBatch()
+        private List<IotDbWriteItem> GetBatch()
         {
             lock (syncRoot)
             {
@@ -157,16 +161,28 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                     return null;
 
                 int count = Math.Min(batchSize, queue.Count);
-                List<IotDbWriteItem> batch = queue.GetRange(0, count);
-                queue.RemoveRange(0, count);
-                return batch;
+                return queue.GetRange(0, count);
             }
         }
 
         /// <summary>
-        /// Writes the specified batch. Returns false if the write failed.
+        /// Removes the written items from the beginning of the queue.
         /// </summary>
-        private bool TryWriteBatch(List<IotDbWriteItem> batch)
+        private void RemoveBatch(int count)
+        {
+            lock (syncRoot)
+            {
+                count = Math.Min(count, queue.Count);
+
+                if (count > 0)
+                    queue.RemoveRange(0, count);
+            }
+        }
+
+        /// <summary>
+        /// Writes the specified batch. Returns false if the write failed or was cancelled.
+        /// </summary>
+        private bool TryWriteBatch(List<IotDbWriteItem> batch, CancellationToken cancellationToken)
         {
             try
             {
@@ -176,7 +192,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                 if (tablet != null)
                 {
                     Stopwatch stopwatch = Stopwatch.StartNew();
-                    client.InsertTablet(tablet);
+                    client.InsertTablet(tablet, cancellationToken);
                     stopwatch.Stop();
 
                     Interlocked.Exchange(ref lastCommitTicks, DateTime.UtcNow.Ticks);
@@ -187,6 +203,10 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                 }
 
                 return true;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                return false;
             }
             catch (Exception ex)
             {
@@ -223,46 +243,28 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                 if (terminated)
                     break;
 
-                List<IotDbWriteItem> batch = DequeueBatch();
+                List<IotDbWriteItem> batch = GetBatch();
 
-                if (batch != null && !TryWriteBatch(batch))
+                if (batch == null)
+                    continue;
+
+                if (TryWriteBatch(batch, cancellationSource.Token))
                 {
-                    lock (syncRoot)
-                    {
-                        queue.InsertRange(0, batch);
-                    }
-
-                    if (stopEvent.Wait(ScadaUtils.ErrorDelay))
+                    RemoveBatch(batch.Count);
+                }
+                else
+                {
+                    if (terminated || stopEvent.Wait(ScadaUtils.ErrorDelay))
                         break;
                 }
             }
         }
 
         /// <summary>
-        /// Writes the remaining items while the archive is closing.
+        /// Drops the remaining items and logs the loss.
         /// </summary>
-        private void FlushRemaining(int stopWaitSeconds)
+        private void DropRemaining()
         {
-            DateTime deadline = DateTime.UtcNow.AddSeconds(Math.Max(stopWaitSeconds, 0));
-
-            while (DateTime.UtcNow < deadline)
-            {
-                List<IotDbWriteItem> batch = DequeueBatch();
-
-                if (batch == null)
-                    break;
-
-                if (!TryWriteBatch(batch))
-                {
-                    lock (syncRoot)
-                    {
-                        queue.InsertRange(0, batch);
-                    }
-
-                    break;
-                }
-            }
-
             lock (syncRoot)
             {
                 if (queue.Count > 0)
@@ -278,21 +280,82 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         }
 
         /// <summary>
-        /// Stops the queue and writes remaining items.
+        /// Writes the remaining items while the archive is closing.
         /// </summary>
-        public void Close(int stopWaitSeconds)
+        private void FlushRemaining(CancellationToken cancellationToken)
         {
-            if (closed)
-                return;
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                List<IotDbWriteItem> batch = GetBatch();
 
-            closed = true;
-            terminated = true;
-            stopEvent.Set();
-            thread?.Join();
-            thread = null;
+                if (batch == null)
+                    break;
 
-            FlushRemaining(stopWaitSeconds);
+                if (!TryWriteBatch(batch, cancellationToken))
+                    break;
+
+                RemoveBatch(batch.Count);
+            }
+
+            DropRemaining();
+        }
+
+        /// <summary>
+        /// Stops the queue and writes remaining items within the specified wait time.
+        /// Returns false if the write thread did not stop in time.
+        /// </summary>
+        public bool Close(int stopWaitSeconds)
+        {
+            if (closed && thread == null)
+                return true;
+
+            if (!closed)
+            {
+                closed = true;
+                terminated = true;
+                cancellationSource.Cancel();
+                stopEvent.Set();
+            }
+
+            DateTime deadline = DateTime.UtcNow.AddSeconds(Math.Max(stopWaitSeconds, 0));
+            Thread workerThread = thread;
+
+            if (workerThread != null)
+            {
+                TimeSpan timeout = deadline - DateTime.UtcNow;
+
+                if (timeout < TimeSpan.Zero)
+                    timeout = TimeSpan.Zero;
+
+                if (!workerThread.Join(timeout))
+                {
+                    Stats.HasError = true;
+                    string message = Locale.IsRussian ?
+                        "Поток записи IoTDB не остановился за отведенное время; данные в очереди могут быть потеряны." :
+                        "The IoTDB write thread did not stop within the allowed time; queued data may be lost.";
+                    appLog?.WriteWarning(ServerPhrases.ArchiveMessage, archiveCode, message);
+                    arcLog?.WriteWarning(message);
+                    return false;
+                }
+
+                thread = null;
+            }
+
+            using (CancellationTokenSource flushSource = new())
+            {
+                TimeSpan remaining = deadline - DateTime.UtcNow;
+
+                if (remaining <= TimeSpan.Zero)
+                    flushSource.Cancel();
+                else
+                    flushSource.CancelAfter(remaining);
+
+                FlushRemaining(flushSource.Token);
+            }
+
             stopEvent.Dispose();
+            cancellationSource.Dispose();
+            return true;
         }
     }
 }

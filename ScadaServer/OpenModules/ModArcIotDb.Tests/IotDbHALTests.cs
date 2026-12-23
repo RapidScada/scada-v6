@@ -63,7 +63,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
                 NonQueries.Add(sql);
             }
 
-            public void InsertTablet(IotDbTabletRequest tablet)
+            public void InsertTablet(IotDbTabletRequest tablet, CancellationToken cancellationToken = default)
             {
                 Tablets.Add(tablet);
             }
@@ -73,7 +73,30 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             }
         }
 
-        private static IotDbHAL CreateHal(FakeClient client, bool readOnly)
+        private sealed class FakeCurrentData : ICurrentData
+        {
+            public DateTime Timestamp { get; set; }
+
+            public CnlData[] CnlData { get; set; } = [];
+
+            public CnlData[] PrevCnlData { get; set; } = [];
+
+            public DateTime[] Timestamps { get; set; } = [];
+
+            public DateTime[] PrevTimestamps { get; set; } = [];
+
+            public int GetCnlIndex(int cnlNum)
+            {
+                return cnlNum switch
+                {
+                    1 => 0,
+                    2 => 1,
+                    _ => -1
+                };
+            }
+        }
+
+        private static IotDbHAL CreateHal(FakeClient client, bool readOnly, bool writeOnChange = false)
         {
             ModuleConfig moduleConfig = new();
             moduleConfig.Connections["conn"] = new ConnectionOptions
@@ -99,7 +122,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             archiveConfig.CustomOptions["FlushInterval"] = "100000";
             archiveConfig.CustomOptions["IsPeriodic"] = "false";
             archiveConfig.CustomOptions["WriteWithPeriod"] = "false";
-            archiveConfig.CustomOptions["WriteOnChange"] = "false";
+            archiveConfig.CustomOptions["WriteOnChange"] = writeOnChange ? "true" : "false";
 
             IotDbHAL hal = new(new FakeContext(), archiveConfig, [1, 2], moduleConfig, _ => client);
             hal.MakeReady();
@@ -252,6 +275,39 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             {
                 if (hal != null)
                     hal.Close();
+            }
+        }
+
+        [TestMethod]
+        public void WriteOnChangeQueuesOnlyChangedChannels()
+        {
+            FakeClient client = new();
+            IotDbHAL hal = CreateHal(client, false, true);
+
+            try
+            {
+                DateTime timestamp = new(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                FakeCurrentData curData = new()
+                {
+                    Timestamp = timestamp,
+                    CnlData = [new CnlData(1.0, 0), new CnlData(2.0, 0)]
+                };
+
+                hal.ProcessData(curData);
+                curData.Timestamp = timestamp.AddSeconds(1);
+                curData.CnlData = [new CnlData(1.5, 0), new CnlData(2.0, 0)];
+                hal.ProcessData(curData);
+                hal.Close();
+
+                Assert.AreEqual(1, client.Tablets.Count);
+                Assert.AreEqual(2, client.Tablets[0].Timestamps.Length);
+                Assert.AreEqual("-1", client.Tablets[0].Values[0][1]);
+                Assert.AreEqual("1", client.Tablets[0].Values[1][1]);
+                Assert.AreEqual(1.5, client.Tablets[0].Values[1][2]);
+            }
+            finally
+            {
+                hal.Close();
             }
         }
 

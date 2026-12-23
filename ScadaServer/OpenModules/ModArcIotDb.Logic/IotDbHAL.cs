@@ -165,7 +165,6 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                 bool justInited = prevCnlData == null;
                 InitCnlIndexes(curData, CnlNums, ref cnlIndexes);
                 InitPrevCnlData(curData, CnlNums, cnlIndexes, ref prevCnlData);
-                List<IotDbWriteItem> items = [];
 
                 if (!justInited)
                 {
@@ -175,19 +174,26 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
 
                         if (!cnlDataEqualsFunc(prevCnlData[i], cnlData))
                         {
-                            prevCnlData[i] = cnlData;
-                            items.Add(new IotDbWriteItem(curData.Timestamp, CnlNums[i], cnlData, false));
-                            changesCount++;
+                            if (writeQueue != null && writeQueue.Enqueue(
+                                new IotDbWriteItem(curData.Timestamp, CnlNums[i], cnlData, false)))
+                            {
+                                // Mark the value as written only after it has been queued.
+                                // If the queue is full, the value is retried on the next update.
+                                prevCnlData[i] = cnlData;
+                                changesCount++;
+                            }
+                            else
+                            {
+                                lostCount++;
+                            }
                         }
                     }
                 }
 
                 if (changesCount > 0)
                 {
-                    items.Add(new IotDbWriteItem(curData.Timestamp, 0, CnlData.Empty, true));
-
-                    if (writeQueue != null)
-                        writeQueue.Enqueue(items, out lostCount);
+                    if (!writeQueue.Enqueue(new IotDbWriteItem(curData.Timestamp, 0, CnlData.Empty, true)))
+                        lostCount++;
                 }
 
                 stopwatch.Stop();
@@ -481,7 +487,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
 
                     if (options.WriteOnChange)
                     {
-                        appLog.WriteWarning(ServerPhrases.ArchiveMessage,
+                        appLog?.WriteWarning(ServerPhrases.ArchiveMessage,
                             Code, ServerPhrases.WritingOnChangeIsSlow);
                     }
 
@@ -503,10 +509,22 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         /// </summary>
         public override void Close()
         {
-            writeQueue?.Close(ArchiveContext.AppConfig.GeneralOptions.StopWait);
-            writeQueue = null;
-            client?.Dispose();
-            client = null;
+            bool queueStopped = true;
+
+            if (writeQueue != null)
+            {
+                queueStopped = writeQueue.Close(ArchiveContext.AppConfig.GeneralOptions.StopWait);
+
+                if (queueStopped)
+                    writeQueue = null;
+            }
+
+            // The client may still be used by a write thread that did not stop within the wait time.
+            if (queueStopped)
+            {
+                client?.Dispose();
+                client = null;
+            }
         }
 
         /// <summary>
@@ -518,7 +536,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                 return;
 
             DateTime minDT = DateTime.UtcNow.AddDays(-options.Retention);
-            appLog.WriteAction(ServerPhrases.DeleteOutdatedData, Code, minDT.ToLocalizedDateString());
+            appLog?.WriteAction(ServerPhrases.DeleteOutdatedData, Code, minDT.ToLocalizedDateString());
             client.NonQuery(connOptions.Database, IotDbSql.BuildDeleteOutdatedQuery(
                 Code, IotDbTime.CeilToUnit(minDT, client.TimestampPrecision)));
         }

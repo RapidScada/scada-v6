@@ -73,7 +73,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         /// <summary>
         /// Inserts a tablet.
         /// </summary>
-        void InsertTablet(IotDbTabletRequest tablet);
+        void InsertTablet(IotDbTabletRequest tablet, CancellationToken cancellationToken = default);
     }
 
     /// <summary>

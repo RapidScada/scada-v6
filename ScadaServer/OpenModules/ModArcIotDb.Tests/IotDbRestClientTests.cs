@@ -47,6 +47,16 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             }
         }
 
+        private sealed class CancellingHandler : HttpMessageHandler
+        {
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+                return new HttpResponseMessage();
+            }
+        }
+
         private static HttpResponseMessage JsonResponse(string json,
             HttpStatusCode statusCode = HttpStatusCode.OK)
         {
@@ -193,6 +203,24 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             Assert.ThrowsExactly<IotDbException>(() =>
                 new IotDbRestClient("ftp://localhost:18080", "root", "root",
                     new FakeHandler((_, _) => JsonResponse("{}"))));
+        }
+
+        [TestMethod]
+        public void InsertTabletHonorsCancellationToken()
+        {
+            using CancellationTokenSource cancellationSource = new();
+            using IotDbRestClient client = new("http://localhost:18080", "root", "root",
+                new CancellingHandler());
+            Task cancelTask = Task.Run(async () =>
+            {
+                await Task.Delay(100);
+                cancellationSource.Cancel();
+            });
+
+            Assert.Throws<OperationCanceledException>(() =>
+                client.InsertTablet(new IotDbTabletRequest(), cancellationSource.Token));
+
+            cancelTask.Wait();
         }
     }
 }

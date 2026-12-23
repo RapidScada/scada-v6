@@ -78,7 +78,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         /// <summary>
         /// Sends a JSON POST request and returns the response body.
         /// </summary>
-        private string Post(string path, string json)
+        private string Post(string path, string json, CancellationToken cancellationToken = default)
         {
             try
             {
@@ -87,7 +87,10 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                     Content = new StringContent(json, Encoding.UTF8, "application/json")
                 };
 
-                using HttpResponseMessage response = httpClient.SendAsync(request).GetAwaiter().GetResult();
+                using HttpResponseMessage response = httpClient
+                    .SendAsync(request, cancellationToken)
+                    .GetAwaiter()
+                    .GetResult();
                 string responseText = response.Content == null
                     ? ""
                     : response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
@@ -107,6 +110,10 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                 return responseText;
             }
             catch (IotDbException)
+            {
+                throw;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 throw;
             }
@@ -420,10 +427,10 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         /// <summary>
         /// Inserts a tablet.
         /// </summary>
-        public void InsertTablet(IotDbTabletRequest tablet)
+        public void InsertTablet(IotDbTabletRequest tablet, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(tablet, nameof(tablet));
-            string responseText = Post("/rest/table/v1/insertTablet", Serialize(tablet));
+            string responseText = Post("/rest/table/v1/insertTablet", Serialize(tablet), cancellationToken);
             CheckStatus(responseText);
         }
 

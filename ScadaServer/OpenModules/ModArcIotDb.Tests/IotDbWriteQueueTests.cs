@@ -1,5 +1,6 @@
 using Scada.Data.Models;
 using Scada.Server.Modules.ModArcIotDb.Logic;
+using System.Diagnostics;
 
 namespace Scada.Server.Modules.ModArcIotDb.Tests
 {
@@ -12,6 +13,14 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
                 IotDbTimestampPrecision.Millisecond;
 
             public ManualResetEventSlim Written { get; } = new(false);
+
+            public ManualResetEventSlim WriteEntered { get; } = new(false);
+
+            public ManualResetEventSlim ReleaseWrite { get; } = new(false);
+
+            public bool BlockFirstWrite { get; set; }
+
+            public bool FailWrites { get; set; }
 
             public List<IotDbTabletRequest> Tablets { get; } = [];
 
@@ -28,8 +37,18 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             {
             }
 
-            public void InsertTablet(IotDbTabletRequest tablet)
+            public void InsertTablet(IotDbTabletRequest tablet, CancellationToken cancellationToken = default)
             {
+                if (BlockFirstWrite)
+                {
+                    BlockFirstWrite = false;
+                    WriteEntered.Set();
+                    ReleaseWrite.Wait();
+                }
+
+                if (FailWrites)
+                    throw new InvalidOperationException("Simulated write failure.");
+
                 lock (Tablets)
                 {
                     Tablets.Add(tablet);
@@ -41,7 +60,14 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             public void Dispose()
             {
                 Written.Dispose();
+                WriteEntered.Dispose();
+                ReleaseWrite.Dispose();
             }
+        }
+
+        private static IotDbWriteItem CreateItem(DateTime timestamp, int cnlNum)
+        {
+            return new IotDbWriteItem(timestamp, cnlNum, new CnlData(cnlNum, 0), false);
         }
 
         [TestMethod]
@@ -75,6 +101,77 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             }
             finally
             {
+                queue.Close(5);
+                client.Dispose();
+            }
+        }
+
+        [TestMethod]
+        public void QueueCapacityIsNotExceededWhileWriteIsInFlight()
+        {
+            FakeClient client = new()
+            {
+                BlockFirstWrite = true,
+                FailWrites = true
+            };
+            IotDbWriteQueue queue = new(client, "scada", "Archive", 10, 0, 1000, null, null);
+
+            try
+            {
+                DateTime timestamp = new(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+                for (int i = 0; i < 10; i++)
+                    queue.Enqueue(CreateItem(timestamp, i));
+
+                Assert.IsTrue(client.WriteEntered.Wait(5000), "The write did not start in time.");
+
+                int accepted = 0;
+
+                for (int i = 0; i < 1000; i++)
+                {
+                    if (queue.Enqueue(CreateItem(timestamp, i)))
+                        accepted++;
+                }
+
+                Assert.AreEqual(990, accepted);
+                Assert.AreEqual(1000, queue.Count);
+            }
+            finally
+            {
+                client.ReleaseWrite.Set();
+                queue.Close(5);
+                client.Dispose();
+            }
+        }
+
+        [TestMethod]
+        public void CloseReturnsFalseWhenWriteThreadDoesNotStop()
+        {
+            FakeClient client = new()
+            {
+                BlockFirstWrite = true,
+                FailWrites = true
+            };
+            IotDbWriteQueue queue = new(client, "scada", "Archive", 1, 0, 1000, null, null);
+
+            try
+            {
+                queue.Enqueue(CreateItem(new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), 1));
+                Assert.IsTrue(client.WriteEntered.Wait(5000), "The write did not start in time.");
+
+                Stopwatch stopwatch = Stopwatch.StartNew();
+                bool stopped = queue.Close(0);
+                stopwatch.Stop();
+
+                Assert.IsFalse(stopped);
+                Assert.IsTrue(stopwatch.ElapsedMilliseconds < 2000);
+
+                client.ReleaseWrite.Set();
+                Assert.IsTrue(queue.Close(5));
+            }
+            finally
+            {
+                client.ReleaseWrite.Set();
                 queue.Close(5);
                 client.Dispose();
             }
