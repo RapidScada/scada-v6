@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ModArcIotDb>
+  <Connections>
+    <Connection>
+      <Name>IotDbConn</Name>
+      <Url>http://localhost:18080</Url>
+      <Username>root</Username>
+      <Password />
+      <Database>scada</Database>
+    </Connection>
+  </Connections>
+</ModArcIotDb>

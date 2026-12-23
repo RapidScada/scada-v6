@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModArcIotDbDblDictionaries>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmConnManager">
+    <Phrase key="this">IoTDB Tilkoblinger</Phrase>
+    <Phrase key="gbConnList">Tilkoblinger</Phrase>
+    <Phrase key="btnNewConn">Ny</Phrase>
+    <Phrase key="btnDeleteConn">Slett</Phrase>
+    <Phrase key="gbOptions">Tilkoblingsalternativer</Phrase>
+    <Phrase key="lblName">Navn</Phrase>
+    <Phrase key="lblUrl">URL</Phrase>
+    <Phrase key="lblUsername">Brukernavn</Phrase>
+    <Phrase key="lblPassword">Passord</Phrase>
+    <Phrase key="lblDatabase">Database</Phrase>
+    <Phrase key="btnOK">OK</Phrase>
+    <Phrase key="btnCancel">Avbryt</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmIotDbHAO">
+    <Phrase key="this">Historiske arkivalternativer</Phrase>
+    <Phrase key="pageGeneral">Generelt</Phrase>
+    <Phrase key="pageDatabase">Database</Phrase>
+    <Phrase key="lblConnection">Tilkobling</Phrase>
+    <Phrase key="lblBatchSize">Partistørrelse</Phrase>
+    <Phrase key="lblFlushInterval">Spyleintervall</Phrase>
+    <Phrase key="txtFlushIntervalUnit">ms</Phrase>
+    <Phrase key="btnManageConn">Administrer tilkoblinger</Phrase>
+    <Phrase key="btnOK">OK</Phrase>
+    <Phrase key="btnCancel">Avbryt</Phrase>
+  </Dictionary>
+</ModArcIotDbDblDictionaries>

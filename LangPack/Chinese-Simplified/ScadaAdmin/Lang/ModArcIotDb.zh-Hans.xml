@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModArcIotDbDblDictionaries culture="zh-Hans" lang="ChineseSimplified">
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmConnManager">
+    <Phrase key="this">IoTDB 连接</Phrase>
+    <Phrase key="gbConnList">连接</Phrase>
+    <Phrase key="btnNewConn">新建</Phrase>
+    <Phrase key="btnDeleteConn">删除</Phrase>
+    <Phrase key="gbOptions">连接选项</Phrase>
+    <Phrase key="lblName">名称</Phrase>
+    <Phrase key="lblUrl">URL</Phrase>
+    <Phrase key="lblUsername">用户名</Phrase>
+    <Phrase key="lblPassword">密码</Phrase>
+    <Phrase key="lblDatabase">数据库</Phrase>
+    <Phrase key="btnOK">确定</Phrase>
+    <Phrase key="btnCancel">取消</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmIotDbHAO">
+    <Phrase key="this">历史存档选项</Phrase>
+    <Phrase key="pageGeneral">通用</Phrase>
+    <Phrase key="pageDatabase">数据库</Phrase>
+    <Phrase key="lblConnection">连接</Phrase>
+    <Phrase key="lblBatchSize">批量大小</Phrase>
+    <Phrase key="lblFlushInterval">刷新间隔</Phrase>
+    <Phrase key="txtFlushIntervalUnit">ms</Phrase>
+    <Phrase key="btnManageConn">管理连接</Phrase>
+    <Phrase key="btnOK">确定</Phrase>
+    <Phrase key="btnCancel">取消</Phrase>
+  </Dictionary>
+</ModArcIotDbDblDictionaries>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModArcIotDbDblDictionaries>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmConnManager">
+    <Phrase key="this">IoTDB Bağlantılar</Phrase>
+    <Phrase key="gbConnList">Bağlantılar</Phrase>
+    <Phrase key="btnNewConn">Yeni</Phrase>
+    <Phrase key="btnDeleteConn">Sil</Phrase>
+    <Phrase key="gbOptions">Bağlantı Seçenekleri</Phrase>
+    <Phrase key="lblName">Ad</Phrase>
+    <Phrase key="lblUrl">URL</Phrase>
+    <Phrase key="lblUsername">Kullanıcı adı</Phrase>
+    <Phrase key="lblPassword">Şifre</Phrase>
+    <Phrase key="lblDatabase">Veritabanı</Phrase>
+    <Phrase key="btnOK">Tamam</Phrase>
+    <Phrase key="btnCancel">İptal</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmIotDbHAO">
+    <Phrase key="this">Tarihsel Arşiv Seçenekleri</Phrase>
+    <Phrase key="pageGeneral">Genel</Phrase>
+    <Phrase key="pageDatabase">Veritabanı</Phrase>
+    <Phrase key="lblConnection">Bağlantı</Phrase>
+    <Phrase key="lblBatchSize">Toplu iş boyutu</Phrase>
+    <Phrase key="lblFlushInterval">Boşaltma aralığı</Phrase>
+    <Phrase key="txtFlushIntervalUnit">ms</Phrase>
+    <Phrase key="btnManageConn">Bağlantıları yönet</Phrase>
+    <Phrase key="btnOK">Tamam</Phrase>
+    <Phrase key="btnCancel">İptal</Phrase>
+  </Dictionary>
+</ModArcIotDbDblDictionaries>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModArcIotDbDblDictionaries>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmConnManager">
+    <Phrase key="this">IoTDB 接続</Phrase>
+    <Phrase key="gbConnList">接続</Phrase>
+    <Phrase key="btnNewConn">新規</Phrase>
+    <Phrase key="btnDeleteConn">削除</Phrase>
+    <Phrase key="gbOptions">接続オプション</Phrase>
+    <Phrase key="lblName">名前</Phrase>
+    <Phrase key="lblUrl">URL</Phrase>
+    <Phrase key="lblUsername">ユーザー名</Phrase>
+    <Phrase key="lblPassword">パスワード</Phrase>
+    <Phrase key="lblDatabase">データベース</Phrase>
+    <Phrase key="btnOK">OK</Phrase>
+    <Phrase key="btnCancel">キャンセル</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmIotDbHAO">
+    <Phrase key="this">履歴アーカイブのオプション</Phrase>
+    <Phrase key="pageGeneral">一般</Phrase>
+    <Phrase key="pageDatabase">データベース</Phrase>
+    <Phrase key="lblConnection">接続</Phrase>
+    <Phrase key="lblBatchSize">バッチサイズ</Phrase>
+    <Phrase key="lblFlushInterval">フラッシュ間隔</Phrase>
+    <Phrase key="txtFlushIntervalUnit">ms</Phrase>
+    <Phrase key="btnManageConn">接続の管理</Phrase>
+    <Phrase key="btnOK">OK</Phrase>
+    <Phrase key="btnCancel">キャンセル</Phrase>
+  </Dictionary>
+</ModArcIotDbDblDictionaries>

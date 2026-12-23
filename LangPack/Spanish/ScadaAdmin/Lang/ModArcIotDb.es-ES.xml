@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModArcIotDbDblDictionaries>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmConnManager">
+    <Phrase key="this">IoTDB Conexiones</Phrase>
+    <Phrase key="gbConnList">Conexiones</Phrase>
+    <Phrase key="btnNewConn">Nuevo</Phrase>
+    <Phrase key="btnDeleteConn">Borrar</Phrase>
+    <Phrase key="gbOptions">Opciones de conexión</Phrase>
+    <Phrase key="lblName">Nombre</Phrase>
+    <Phrase key="lblUrl">URL</Phrase>
+    <Phrase key="lblUsername">Nombre de usuario</Phrase>
+    <Phrase key="lblPassword">Contraseña</Phrase>
+    <Phrase key="lblDatabase">Base de datos</Phrase>
+    <Phrase key="btnOK">Aceptar</Phrase>
+    <Phrase key="btnCancel">Cancelar</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmIotDbHAO">
+    <Phrase key="this">Opciones de archivo histórico</Phrase>
+    <Phrase key="pageGeneral">General</Phrase>
+    <Phrase key="pageDatabase">Base de datos</Phrase>
+    <Phrase key="lblConnection">Conexión</Phrase>
+    <Phrase key="lblBatchSize">Tamaño del lote</Phrase>
+    <Phrase key="lblFlushInterval">Intervalo de descarga</Phrase>
+    <Phrase key="txtFlushIntervalUnit">ms</Phrase>
+    <Phrase key="btnManageConn">Administrar conexiones</Phrase>
+    <Phrase key="btnOK">Aceptar</Phrase>
+    <Phrase key="btnCancel">Cancelar</Phrase>
+  </Dictionary>
+</ModArcIotDbDblDictionaries>

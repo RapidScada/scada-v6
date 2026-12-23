@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModArcIotDbDblDictionaries>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmConnManager">
+    <Phrase key="this">IoTDB 연결</Phrase>
+    <Phrase key="gbConnList">연결</Phrase>
+    <Phrase key="btnNewConn">새로 만들기</Phrase>
+    <Phrase key="btnDeleteConn">삭제</Phrase>
+    <Phrase key="gbOptions">연결 옵션</Phrase>
+    <Phrase key="lblName">이름</Phrase>
+    <Phrase key="lblUrl">URL</Phrase>
+    <Phrase key="lblUsername">사용자 이름</Phrase>
+    <Phrase key="lblPassword">비밀번호</Phrase>
+    <Phrase key="lblDatabase">데이터베이스</Phrase>
+    <Phrase key="btnOK">확인</Phrase>
+    <Phrase key="btnCancel">취소</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Server.Modules.ModArcIotDb.View.Forms.FrmIotDbHAO">
+    <Phrase key="this">히스토리컬 아카이브 옵션</Phrase>
+    <Phrase key="pageGeneral">일반</Phrase>
+    <Phrase key="pageDatabase">데이터베이스</Phrase>
+    <Phrase key="lblConnection">연결</Phrase>
+    <Phrase key="lblBatchSize">배치 크기</Phrase>
+    <Phrase key="lblFlushInterval">플러시 간격</Phrase>
+    <Phrase key="txtFlushIntervalUnit">ms</Phrase>
+    <Phrase key="btnManageConn">연결 관리</Phrase>
+    <Phrase key="btnOK">확인</Phrase>
+    <Phrase key="btnCancel">취소</Phrase>
+  </Dictionary>
+</ModArcIotDbDblDictionaries>
