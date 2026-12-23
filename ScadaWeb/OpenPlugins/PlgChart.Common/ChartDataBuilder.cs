@@ -206,7 +206,6 @@ namespace Scada.Web.Plugins.PlgChart
         /// </summary>
         public void FillData(TimeRange timeRange)
         {
-            ArgumentNullException.ThrowIfNull(timeRange, nameof(timeRange));
             singleTrend = null;
             trendBundle = null;
             int cnlCnt = options.CnlNums.Length;
