@@ -178,6 +178,15 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             }
         }
 
+        private void ClearCache()
+        {
+            memoryCache.Remove(PluginCache.GetKey(
+                PluginCachePrefix.EventLog,
+                GetArchiveBit(), 
+                GetTimeRange().Key, 
+                GetEventFilter().Key));
+        }
+
 
         public IEnumerable<SelectListItem> GetObjectItems()
         {
@@ -249,6 +258,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
                 return NotFound(WebPhrases.NoData);
             }
 
+            ClearCache();
             return new PartialViewResult
             {
                 ViewName = "_EventLogRow",

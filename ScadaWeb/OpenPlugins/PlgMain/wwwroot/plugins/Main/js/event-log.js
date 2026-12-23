@@ -19,6 +19,7 @@ class EventLogTableForm extends TableFormAsync {
         });
 
         $("#btnRefreshEvents").on("click", async () => {
+            // refresh table
             await this._loadTable({
                 handler: "RefreshTable",
                 resetPager: true
