@@ -11,33 +11,33 @@
 
 class EventReportUtils {
     static getReportUrl(filter) {
-        const mergedFilter = Object.assign(new EventReportFilter(), filter);
+        filter = Object.assign(new EventReportFilter(), filter);
         const searchParams = new URLSearchParams();
-        searchParams.append("startTime", mergedFilter.startTime);
-        searchParams.append("endTime", mergedFilter.endTime);
+        searchParams.append("startTime", filter.startTime);
+        searchParams.append("endTime", filter.endTime);
 
-        if (mergedFilter.archive) {
-            searchParams.append("archive", mergedFilter.archive);
+        if (filter.archive) {
+            searchParams.append("archive", filter.archive);
         }
 
-        if (Number.isFinite(mergedFilter.objNum) && mergedFilter.objNum > 0) {
-            searchParams.append("objNum", mergedFilter.objNum);
+        if (Number.isFinite(filter.objNum) && filter.objNum > 0) {
+            searchParams.append("objNum", filter.objNum);
         }
 
-        if (Number.isFinite(mergedFilter.cnlStat) && mergedFilter.cnlStat >= 0) {
-            searchParams.append("cnlStat", mergedFilter.cnlStat);
+        if (Number.isFinite(filter.cnlStat) && filter.cnlStat >= 0) {
+            searchParams.append("cnlStat", filter.cnlStat);
         }
 
-        if (Number.isFinite(mergedFilter.minSeverity) && mergedFilter.minSeverity > 0) {
-            searchParams.append("minSeverity", mergedFilter.minSeverity);
+        if (Number.isFinite(filter.minSeverity) && filter.minSeverity > 0) {
+            searchParams.append("minSeverity", filter.minSeverity);
         }
 
-        if (Number.isFinite(mergedFilter.maxSeverity) && mergedFilter.maxSeverity > 0) {
-            searchParams.append("maxSeverity", mergedFilter.maxSeverity);
+        if (Number.isFinite(filter.maxSeverity) && filter.maxSeverity > 0) {
+            searchParams.append("maxSeverity", filter.maxSeverity);
         }
 
-        if (mergedFilter.ack) {
-            searchParams.append("ack", mergedFilter.ack);
+        if (filter.ack) {
+            searchParams.append("ack", filter.ack);
         }
 
         return "Print/PrintEventReport?" + searchParams.toString();

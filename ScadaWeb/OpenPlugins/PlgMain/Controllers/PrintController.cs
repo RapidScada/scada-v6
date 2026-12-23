@@ -223,7 +223,10 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
                 MaxPeriod = pluginContext.Options.MaxReportPeriod,
                 ArchiveCode = ScadaUtils.FirstNonEmpty(archive, pluginContext.Options.EventArchiveCode),
                 ObjNums = objNums,
-                //Severities = severities
+                CnlStat = cnlStat,
+                MinSeverity = minSeverity,
+                MaxSeverity = maxSeverity,
+                Ack = ack
             };
 
             return File(

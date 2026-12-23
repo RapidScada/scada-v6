@@ -161,7 +161,11 @@
     <Phrase key="TailTitleFormat">Last {0} events in {1} hours</Phrase>
     <Phrase key="ViewCaption">View:</Phrase>
     <Phrase key="ObjCaption">Objects:</Phrase>
+    <Phrase key="StatCaption">Status:</Phrase>
     <Phrase key="SevCaption">Severity:</Phrase>
+    <Phrase key="AckCaption">Ack:</Phrase>
+    <Phrase key="AckYes">Yes</Phrase>
+    <Phrase key="AckNo">No</Phrase>
     <Phrase key="TimeCol">Date and Time</Phrase>
     <Phrase key="ObjCol">Object</Phrase>
     <Phrase key="DevCol">Device</Phrase>

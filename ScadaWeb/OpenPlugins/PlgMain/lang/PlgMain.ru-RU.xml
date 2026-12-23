@@ -161,7 +161,11 @@
     <Phrase key="TailTitleFormat">Последние {0} событий за {1} ч</Phrase>
     <Phrase key="ViewCaption">Представление:</Phrase>
     <Phrase key="ObjCaption">Объекты:</Phrase>
+    <Phrase key="StatCaption">Статус:</Phrase>
     <Phrase key="SevCaption">Серьёзность:</Phrase>
+    <Phrase key="AckCaption">Квитирование:</Phrase>
+    <Phrase key="AckYes">Да</Phrase>
+    <Phrase key="AckNo">Нет</Phrase>
     <Phrase key="TimeCol">Дата и время</Phrase>
     <Phrase key="ObjCol">Объект</Phrase>
     <Phrase key="DevCol">Устройство</Phrase>
