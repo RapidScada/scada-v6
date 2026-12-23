@@ -38,6 +38,7 @@ let timeRange = null;
 let serverTime = null;
 let cnlListID = 0;
 let arcWriteTime = 0;
+let debounceTimeoutId = null;
 
 function prepare() {
     localDate = $("#localDate").val();
@@ -174,9 +175,25 @@ function bindEvents() {
         updateLayout();
     });
 
-    $("#localDate").on("change", () => {
-        $("form:first").submit();
-    });
+    $("#localDate")
+        .on("input", () => {
+            clearTimeout(debounceTimeoutId);
+        })
+        .on("change", (event) => {
+            const input = event.currentTarget;
+
+            if (!input.value || !input.validity.valid) {
+                return; // input incomplete
+            }
+
+            if (ScadaUtils.getPlatform().isMobile) {
+                $("#frmTableView").submit();
+            } else {
+                debounceTimeoutId = setTimeout(
+                    () => $("#frmTableView").submit(),
+                    ScadaUtils.DEBOUNCE_MS);
+            }
+        });
 
     $("#selStartTime, #selEndTime").on("change", () => {
         // update time range
