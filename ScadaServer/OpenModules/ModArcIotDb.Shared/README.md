@@ -83,9 +83,10 @@ Query results are read in pages. The module also lowers the page size when the s
 dataset row limit error. Write operations are queued and sent to the REST API as tablets.
 
 The write queue is bounded. When it is full, new points are discarded and the loss is logged.
-A value written on change is considered written only after it has been queued, so a value
-rejected because the queue is full is evaluated again on the next update. On shutdown, the
-module waits up to the server's `StopWait` value for the write thread and the final flush.
+A periodic or on-change sample updates the on-change baseline only after it has been queued,
+so a sample rejected because the queue is full is evaluated again on the next update. On
+shutdown, the module waits up to the server's `StopWait` value for the write thread and the
+final flush.
 
 ## Build and test
 

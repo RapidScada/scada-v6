@@ -30,6 +30,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         private readonly ILog appLog;               // the application log
         private readonly ILog arcLog;               // the archive log
         private readonly Func<ConnectionOptions, IIotDbClient> clientFactory; // creates the REST client
+        private readonly int queueCapacity;         // the write queue capacity override
         private readonly CnlDataEqualsDelegate cnlDataEqualsFunc; // compares channel data
         private readonly object readingLock;        // synchronizes reading from the archive
         private readonly object writingLock;        // synchronizes writing to the archive
@@ -40,6 +41,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         private DateTime nextWriteTime;             // the next time to write data to the archive
         private int[] cnlIndexes;                   // the channel mapping indexes
         private CnlData[] prevCnlData;              // the previous channel data
+        private bool[] prevCnlDataValid;            // indicates whether the previous channel data is valid
 
 
         /// <summary>
@@ -55,7 +57,8 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         /// Initializes a new instance of the class with the specified client factory.
         /// </summary>
         internal IotDbHAL(IArchiveContext archiveContext, ArchiveConfig archiveConfig, int[] cnlNums,
-            ModuleConfig moduleConfig, Func<ConnectionOptions, IIotDbClient> clientFactory)
+            ModuleConfig moduleConfig, Func<ConnectionOptions, IIotDbClient> clientFactory,
+            int queueCapacity = 0)
             : base(archiveContext, archiveConfig, cnlNums)
         {
             this.moduleConfig = moduleConfig ?? throw new ArgumentNullException(nameof(moduleConfig));
@@ -64,6 +67,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
             arcLog = options.LogEnabled ? CreateLog(ModuleUtils.ModuleCode) : null;
             this.clientFactory = clientFactory ??
                 (conn => new IotDbRestClient(conn.Url, conn.Username, conn.Password));
+            this.queueCapacity = Math.Max(queueCapacity, 0);
             cnlDataEqualsFunc = SelectCnlDataEquals();
             readingLock = new object();
             writingLock = new object();
@@ -74,6 +78,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
             nextWriteTime = DateTime.MinValue;
             cnlIndexes = null;
             prevCnlData = null;
+            prevCnlDataValid = null;
         }
 
 
@@ -103,6 +108,15 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         }
 
         /// <summary>
+        /// Initializes the array that tracks valid previous channel data.
+        /// </summary>
+        private void InitPrevCnlDataValid()
+        {
+            prevCnlDataValid = new bool[CnlNums.Length];
+            Array.Fill(prevCnlDataValid, true);
+        }
+
+        /// <summary>
         /// Writes the current data after the writing period has elapsed.
         /// </summary>
         private void WriteWithPeriod(ICurrentData curData)
@@ -117,28 +131,49 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                 InitCnlIndexes(curData, CnlNums, ref cnlIndexes);
 
                 if (options.WriteOnChange)
+                {
+                    bool justInited = prevCnlData == null;
                     InitPrevCnlData(curData, CnlNums, cnlIndexes, ref prevCnlData);
 
-                List<IotDbWriteItem> items = new(CnlNums.Length + 1)
-                {
-                    new IotDbWriteItem(timestamp, 0, CnlData.Empty, true)
-                };
-
-                for (int i = 0; i < CnlNums.Length; i++)
-                {
-                    CnlData cnlData = curData.CnlData[cnlIndexes[i]];
-
-                    if (prevCnlData != null)
-                        prevCnlData[i] = cnlData;
-
-                    items.Add(new IotDbWriteItem(timestamp, CnlNums[i], cnlData, false));
+                    if (justInited || prevCnlDataValid == null)
+                        InitPrevCnlDataValid();
                 }
 
                 int addedCount = 0;
                 int lostCount = 0;
 
                 if (writeQueue != null)
-                    addedCount = writeQueue.Enqueue(items, out lostCount);
+                {
+                    if (writeQueue.Enqueue(new IotDbWriteItem(timestamp, 0, CnlData.Empty, true)))
+                        addedCount++;
+                    else
+                        lostCount++;
+                }
+
+                for (int i = 0; i < CnlNums.Length; i++)
+                {
+                    CnlData cnlData = curData.CnlData[cnlIndexes[i]];
+                    bool queued = writeQueue != null && writeQueue.Enqueue(
+                        new IotDbWriteItem(timestamp, CnlNums[i], cnlData, false));
+
+                    if (queued)
+                    {
+                        addedCount++;
+
+                        if (options.WriteOnChange)
+                        {
+                            prevCnlData[i] = cnlData;
+                            prevCnlDataValid[i] = true;
+                        }
+                    }
+                    else
+                    {
+                        lostCount++;
+
+                        if (options.WriteOnChange)
+                            prevCnlDataValid[i] = false;
+                    }
+                }
 
                 stopwatch.Stop();
 
@@ -166,13 +201,16 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                 InitCnlIndexes(curData, CnlNums, ref cnlIndexes);
                 InitPrevCnlData(curData, CnlNums, cnlIndexes, ref prevCnlData);
 
+                if (justInited || prevCnlDataValid == null)
+                    InitPrevCnlDataValid();
+
                 if (!justInited)
                 {
                     for (int i = 0; i < CnlNums.Length; i++)
                     {
                         CnlData cnlData = curData.CnlData[cnlIndexes[i]];
 
-                        if (!cnlDataEqualsFunc(prevCnlData[i], cnlData))
+                        if (!prevCnlDataValid[i] || !cnlDataEqualsFunc(prevCnlData[i], cnlData))
                         {
                             if (writeQueue != null && writeQueue.Enqueue(
                                 new IotDbWriteItem(curData.Timestamp, CnlNums[i], cnlData, false)))
@@ -180,6 +218,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                                 // Mark the value as written only after it has been queued.
                                 // If the queue is full, the value is retried on the next update.
                                 prevCnlData[i] = cnlData;
+                                prevCnlDataValid[i] = true;
                                 changesCount++;
                             }
                             else
@@ -491,7 +530,9 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
                             Code, ServerPhrases.WritingOnChangeIsSlow);
                     }
 
-                    int maxQueueSize = Math.Max(MinQueueSize, CnlNums.Length * 2);
+                    int maxQueueSize = queueCapacity > 0 ?
+                        queueCapacity :
+                        Math.Max(MinQueueSize, CnlNums.Length * 2);
                     writeQueue = new IotDbWriteQueue(client, connOptions.Database, Code,
                         options.BatchSize, options.FlushInterval, maxQueueSize, appLog, arcLog);
                 }
@@ -509,21 +550,24 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         /// </summary>
         public override void Close()
         {
-            bool queueStopped = true;
-
-            if (writeQueue != null)
+            lock (writingLock)
             {
-                queueStopped = writeQueue.Close(ArchiveContext.AppConfig.GeneralOptions.StopWait);
+                bool queueStopped = true;
 
+                if (writeQueue != null)
+                {
+                    queueStopped = writeQueue.Close(ArchiveContext.AppConfig.GeneralOptions.StopWait);
+
+                    if (queueStopped)
+                        writeQueue = null;
+                }
+
+                // The client may still be used by a write thread that did not stop within the wait time.
                 if (queueStopped)
-                    writeQueue = null;
-            }
-
-            // The client may still be used by a write thread that did not stop within the wait time.
-            if (queueStopped)
-            {
-                client?.Dispose();
-                client = null;
+                {
+                    client?.Dispose();
+                    client = null;
+                }
             }
         }
 

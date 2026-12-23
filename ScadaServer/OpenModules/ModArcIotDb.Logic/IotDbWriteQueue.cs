@@ -46,7 +46,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
             this.arcLog = arcLog;
             this.batchSize = Math.Max(batchSize, 1);
             this.flushInterval = Math.Max(flushInterval, 0);
-            this.maxQueueSize = Math.Max(maxQueueSize, 1000);
+            this.maxQueueSize = Math.Max(maxQueueSize, 1);
             stopEvent = new ManualResetEventSlim(false);
             cancellationSource = new CancellationTokenSource();
             terminated = false;
@@ -106,7 +106,7 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         {
             lock (syncRoot)
             {
-                if (queue.Count >= maxQueueSize)
+                if (closed || queue.Count >= maxQueueSize)
                 {
                     Stats.SkippedItems++;
                     return false;
@@ -131,6 +131,17 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
 
             lock (syncRoot)
             {
+                if (closed)
+                {
+                    foreach (IotDbWriteItem item in items)
+                    {
+                        Stats.SkippedItems++;
+                        lostCount++;
+                    }
+
+                    return 0;
+                }
+
                 foreach (IotDbWriteItem item in items)
                 {
                     if (queue.Count >= maxQueueSize)
@@ -306,13 +317,24 @@ namespace Scada.Server.Modules.ModArcIotDb.Logic
         /// </summary>
         public bool Close(int stopWaitSeconds)
         {
-            if (closed && thread == null)
+            bool alreadyClosed;
+
+            lock (syncRoot)
+            {
+                alreadyClosed = closed;
+
+                if (!closed)
+                {
+                    closed = true;
+                    terminated = true;
+                }
+            }
+
+            if (alreadyClosed && thread == null)
                 return true;
 
-            if (!closed)
+            if (!alreadyClosed)
             {
-                closed = true;
-                terminated = true;
                 cancellationSource.Cancel();
                 stopEvent.Set();
             }

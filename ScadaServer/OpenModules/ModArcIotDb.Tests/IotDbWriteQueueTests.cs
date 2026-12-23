@@ -176,5 +176,39 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
                 client.Dispose();
             }
         }
+
+        [TestMethod]
+        public void EnqueueAfterCloseIsRejected()
+        {
+            FakeClient client = new();
+            IotDbWriteQueue queue = new(client, "scada", "Archive", 10, 0, 1000, null, null);
+
+            try
+            {
+                Assert.IsTrue(queue.Close(5));
+                DateTime timestamp = new(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                int skippedBefore = queue.Stats.SkippedItems;
+
+                Assert.IsFalse(queue.Enqueue(CreateItem(timestamp, 1)));
+                Assert.AreEqual(skippedBefore + 1, queue.Stats.SkippedItems);
+
+                int added = queue.Enqueue(
+                new List<IotDbWriteItem>
+                {
+                    CreateItem(timestamp, 1),
+                    CreateItem(timestamp, 2)
+                }, out int lost);
+
+                Assert.AreEqual(0, added);
+                Assert.AreEqual(2, lost);
+                Assert.AreEqual(skippedBefore + 3, queue.Stats.SkippedItems);
+                Assert.AreEqual(0, queue.Count);
+            }
+            finally
+            {
+                queue.Close(5);
+                client.Dispose();
+            }
+        }
     }
 }

@@ -35,6 +35,14 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
 
             public bool ThrowRowLimitOnce { get; set; }
 
+            public bool BlockFirstWrite { get; set; }
+
+            public ManualResetEventSlim WriteEntered { get; } = new(false);
+
+            public ManualResetEventSlim ReleaseWrite { get; } = new(false);
+
+            public ManualResetEventSlim Written { get; } = new(false);
+
             public List<string> Queries { get; } = [];
 
             public List<string> NonQueries { get; } = [];
@@ -65,7 +73,19 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
 
             public void InsertTablet(IotDbTabletRequest tablet, CancellationToken cancellationToken = default)
             {
-                Tablets.Add(tablet);
+                if (BlockFirstWrite)
+                {
+                    BlockFirstWrite = false;
+                    WriteEntered.Set();
+                    ReleaseWrite.Wait();
+                }
+
+                lock (Tablets)
+                {
+                    Tablets.Add(tablet);
+                }
+
+                Written.Set();
             }
 
             public void Dispose()
@@ -96,7 +116,9 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             }
         }
 
-        private static IotDbHAL CreateHal(FakeClient client, bool readOnly, bool writeOnChange = false)
+        private static IotDbHAL CreateHal(FakeClient client, bool readOnly, bool writeOnChange = false,
+            bool writeWithPeriod = false, int batchSize = 10, int flushInterval = 100000,
+            int queueCapacity = 0)
         {
             ModuleConfig moduleConfig = new();
             moduleConfig.Connections["conn"] = new ConnectionOptions
@@ -118,14 +140,16 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             };
             archiveConfig.CustomOptions["Connection"] = "conn";
             archiveConfig.CustomOptions["ReadOnly"] = readOnly ? "true" : "false";
-            archiveConfig.CustomOptions["BatchSize"] = "10";
-            archiveConfig.CustomOptions["FlushInterval"] = "100000";
+            archiveConfig.CustomOptions["BatchSize"] = batchSize.ToString();
+            archiveConfig.CustomOptions["FlushInterval"] = flushInterval.ToString();
             archiveConfig.CustomOptions["IsPeriodic"] = "false";
-            archiveConfig.CustomOptions["WriteWithPeriod"] = "false";
+            archiveConfig.CustomOptions["WriteWithPeriod"] = writeWithPeriod ? "true" : "false";
             archiveConfig.CustomOptions["WriteOnChange"] = writeOnChange ? "true" : "false";
 
-            IotDbHAL hal = new(new FakeContext(), archiveConfig, [1, 2], moduleConfig, _ => client);
+            IotDbHAL hal = new(new FakeContext(), archiveConfig, [1, 2], moduleConfig, _ => client,
+                queueCapacity);
             hal.MakeReady();
+            hal.IsReady = true;
             return hal;
         }
 
@@ -279,6 +303,37 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
         }
 
         [TestMethod]
+        public void CloseWaitsForActiveUpdate()
+        {
+            FakeClient client = new();
+            IotDbHAL hal = CreateHal(client, false);
+
+            try
+            {
+                DateTime timestamp = new(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                UpdateContext updateContext = new(timestamp, 0);
+                hal.BeginUpdate(updateContext);
+
+                using ManualResetEventSlim closeStarted = new(false);
+                Task closeTask = Task.Run(() =>
+                {
+                    closeStarted.Set();
+                    hal.Close();
+                });
+
+                Assert.IsTrue(closeStarted.Wait(2000));
+                Assert.IsFalse(closeTask.Wait(200), "Close should wait for the active update.");
+
+                hal.EndUpdate(updateContext);
+                Assert.IsTrue(closeTask.Wait(5000), "Close did not finish after the update ended.");
+            }
+            finally
+            {
+                hal.Close();
+            }
+        }
+
+        [TestMethod]
         public void WriteOnChangeQueuesOnlyChangedChannels()
         {
             FakeClient client = new();
@@ -309,6 +364,61 @@ namespace Scada.Server.Modules.ModArcIotDb.Tests
             {
                 hal.Close();
             }
+        }
+
+        [TestMethod]
+        public void PeriodicWriteRetriesRejectedSamplesOnChange()
+        {
+            FakeClient client = new()
+            {
+                BlockFirstWrite = true
+            };
+            IotDbHAL hal = CreateHal(client, false, writeOnChange: true, writeWithPeriod: true,
+                batchSize: 1, flushInterval: 0, queueCapacity: 1);
+
+            try
+            {
+                DateTime timestamp = DateTime.UtcNow.AddDays(1);
+                FakeCurrentData curData = new()
+                {
+                    Timestamp = timestamp,
+                    CnlData = [new CnlData(1.5, 0), new CnlData(2.5, 0)]
+                };
+
+                hal.ProcessData(curData);
+                Assert.IsTrue(client.WriteEntered.Wait(5000), "The periodic write did not start.");
+
+                client.ReleaseWrite.Set();
+                Assert.IsTrue(WaitForQueueEmpty(hal, 5000),
+                    $"The periodic flag was not written. Status: {hal.StatusText}");
+
+                hal.ProcessData(curData);
+                hal.Close();
+
+                Assert.IsTrue(client.Tablets.Any(tablet => tablet.Values.Any(row =>
+                    row[1] is string cnlNum && cnlNum == "1" &&
+                    row[2] is double val && val == 1.5)));
+            }
+            finally
+            {
+                client.ReleaseWrite.Set();
+                hal.Close();
+            }
+        }
+
+        private static bool WaitForQueueEmpty(IotDbHAL hal, int timeoutMs)
+        {
+            DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+
+            while (DateTime.UtcNow < deadline)
+            {
+                if (hal.StatusText.Contains("queue 0 of", StringComparison.Ordinal))
+                    return true;
+
+                Thread.Sleep(10);
+            }
+
+            return hal.StatusText.Contains("queue 0 of", StringComparison.Ordinal);
         }
 
         private static object[] Row(params object[] values)
