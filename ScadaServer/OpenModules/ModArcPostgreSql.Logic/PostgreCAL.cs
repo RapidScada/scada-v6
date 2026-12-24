@@ -166,7 +166,6 @@ namespace Scada.Server.Modules.ModArcPostgreSql.Logic
                 pointQueue.Connection = null;
             }
 
-
             if (readingConn != null)
             {
                 readingConn.Dispose();
