@@ -11,11 +11,7 @@ using Scada.Server.Archives;
 using Scada.Server.Config;
 using Scada.Server.Lang;
 using Scada.Server.Modules.ModArcBasic.Config;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Threading;
 using static Scada.Server.Archives.ArchiveUtils;
 using static Scada.Server.Modules.ModArcBasic.Logic.ModuleConst;
 
@@ -308,7 +304,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
         /// </summary>
         public override void DeleteOutdatedData()
         {
-            DirectoryInfo arcDirInfo = new DirectoryInfo(readingAdapter.ParentDirectory);
+            DirectoryInfo arcDirInfo = new(readingAdapter.ParentDirectory);
 
             if (arcDirInfo.Exists)
             {
@@ -337,7 +333,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
             {
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 TrendBundle trendBundle;
-                List<TrendBundle> bundles = new List<TrendBundle>();
+                List<TrendBundle> bundles = [];
                 int totalCapacity = 0;
 
                 foreach (DateTime date in EnumerateDates(timeRange))
@@ -394,7 +390,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
             {
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 Trend resultTrend;
-                List<Trend> trends = new List<Trend>();
+                List<Trend> trends = [];
                 int totalCapacity = 0;
 
                 foreach (DateTime date in EnumerateDates(timeRange))
@@ -446,7 +442,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
             {
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 List<DateTime> resultTimestamps;
-                List<List<DateTime>> listOfTimestamps = new List<List<DateTime>>();
+                List<List<DateTime>> listOfTimestamps = [];
                 int totalCapacity = 0;
 
                 foreach (DateTime date in EnumerateDates(timeRange))
@@ -465,7 +461,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
 
                 if (listOfTimestamps.Count <= 0)
                 {
-                    resultTimestamps = new List<DateTime>();
+                    resultTimestamps = [];
                 }
                 else if (listOfTimestamps.Count == 1)
                 {
@@ -544,7 +540,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
                 DateTime timestamp = options.UsePeriodStartTime ? writeTime.SubtractWritingPeriod(options) : writeTime;
                 nextWriteTime = writeTime.AddWritingPeriod(options);
 
-                Slice slice = new Slice(timestamp, CnlNums);
+                Slice slice = new(timestamp, CnlNums);
                 InitCnlIndexes(curData, CnlNums, ref cnlIndexes);
                 CopyCnlData(curData, slice, CnlNums, cnlIndexes);
                 sliceQueue.Enqueue(curData.Timestamp, slice);
@@ -592,7 +588,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
             // convert updated data to slice
             if (updateContext.UpdatedData.Count > 0)
             {
-                Slice slice = new Slice(updateContext.Timestamp, updateContext.UpdatedData.Count);
+                Slice slice = new(updateContext.Timestamp, updateContext.UpdatedData.Count);
                 int i = 0;
 
                 foreach (KeyValuePair<int, CnlData> pair in updateContext.UpdatedData)

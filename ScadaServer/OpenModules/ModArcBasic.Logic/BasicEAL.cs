@@ -11,11 +11,7 @@ using Scada.Server.Archives;
 using Scada.Server.Config;
 using Scada.Server.Lang;
 using Scada.Server.Modules.ModArcBasic.Config;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Threading;
 using static Scada.Server.Modules.ModArcBasic.Logic.ModuleConst;
 
 namespace Scada.Server.Modules.ModArcBasic.Logic
@@ -217,7 +213,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
         /// </summary>
         public override void DeleteOutdatedData()
         {
-            DirectoryInfo arcDirInfo = new DirectoryInfo(archiveDir);
+            DirectoryInfo arcDirInfo = new(archiveDir);
 
             if (arcDirInfo.Exists)
             {
@@ -268,12 +264,12 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
             {
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 List<Event> events;
-                List<DateTime> dates = new List<DateTime>(ArchiveUtils.EnumerateDates(timeRange));
+                List<DateTime> dates = ArchiveUtils.EnumerateDates(timeRange).ToList();
 
                 // simple cases first
                 if (dates.Count == 0)
                 {
-                    events = new List<Event>();
+                    events = [];
                 }
                 else if (dates.Count == 1)
                 {
@@ -281,13 +277,13 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
 
                     lock (eventTable)
                     {
-                        events = new List<Event>(eventTable.SelectEvents(timeRange, filter));
+                        events = eventTable.SelectEvents(timeRange, filter).ToList();
                     }
                 }
                 else
                 {
                     // full case
-                    events = new List<Event>();
+                    events = [];
 
                     if (filter == null)
                     {
@@ -378,7 +374,7 @@ namespace Scada.Server.Modules.ModArcBasic.Logic
                         ev.AckUserID = eventAck.UserID;
                         ev.AckNoteEventID = eventAck.NoteEventID;
 
-                        EventTableAdapter adapter = new EventTableAdapter { FileName = eventTable.FileName };
+                        EventTableAdapter adapter = new() { FileName = eventTable.FileName };
                         adapter.WriteEventAck(ev);
                         eventTable.LastWriteTime = File.GetLastWriteTimeUtc(eventTable.FileName);
                         LastWriteTime = eventTable.LastWriteTime;
