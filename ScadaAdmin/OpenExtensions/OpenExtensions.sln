@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.31903.59
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12514.329 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ExtServerConfig", "ExtServerConfig\ExtServerConfig.csproj", "{6D49F5C4-2039-4309-A1ED-A3214E7A8613}"
 EndProject
@@ -27,6 +27,26 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtExternalTools", "ExtExternalTools\ExtExternalTools.csproj", "{6008C69D-1BF0-4E62-BA08-35C4AC81DD8F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtMimicLauncher", "ExtMimicLauncher\ExtMimicLauncher.csproj", "{6FD5A858-37AD-4092-9820-42F5B8AE0116}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common Projects", "Common Projects", "{54574227-A0BA-4229-B395-A57FB213B569}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaCommon", "..\..\ScadaCommon\ScadaCommon\ScadaCommon.csproj", "{D4BB7366-4705-5B06-AB12-14C1882B5AA1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaCommon.Forms", "..\..\ScadaCommon\ScadaCommon.Forms\ScadaCommon.Forms.csproj", "{62273466-08A2-F30D-D929-9DFD3358DFD2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaCommon.Log", "..\..\ScadaCommon\ScadaCommon.Log\ScadaCommon.Log.csproj", "{63CFD153-CDE7-7243-3E92-FF163BEEC596}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaCommCommon", "..\..\ScadaComm\ScadaComm\ScadaCommCommon\ScadaCommCommon.csproj", "{98BAEE19-D567-C113-7C2A-EA3293CA8854}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaServerCommon", "..\..\ScadaServer\ScadaServer\ScadaServerCommon\ScadaServerCommon.csproj", "{E453FC57-CBB6-B8EA-8D44-9A4375152989}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaAdminCommon", "..\ScadaAdmin\ScadaAdminCommon\ScadaAdminCommon.csproj", "{DC9E3689-DBA9-C355-66A2-CB651AB4A363}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgentClient", "..\..\ScadaAgent\ScadaAgent\AgentClient\AgentClient.csproj", "{B51B8077-431D-8D75-B2AC-1751850A37E0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlgMain.Common", "..\..\ScadaWeb\OpenPlugins\PlgMain.Common\PlgMain.Common.csproj", "{EACEFC55-72FC-2BA7-F100-4483B09E3C7A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaWebCommon.Subset", "..\..\ScadaWeb\ScadaWeb\ScadaWebCommon.Subset\ScadaWebCommon.Subset.csproj", "{B81831A3-9EBA-C204-F4F2-65382B3ED418}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -74,9 +94,56 @@ Global
 		{6FD5A858-37AD-4092-9820-42F5B8AE0116}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6FD5A858-37AD-4092-9820-42F5B8AE0116}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6FD5A858-37AD-4092-9820-42F5B8AE0116}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4BB7366-4705-5B06-AB12-14C1882B5AA1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4BB7366-4705-5B06-AB12-14C1882B5AA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4BB7366-4705-5B06-AB12-14C1882B5AA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4BB7366-4705-5B06-AB12-14C1882B5AA1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{62273466-08A2-F30D-D929-9DFD3358DFD2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62273466-08A2-F30D-D929-9DFD3358DFD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62273466-08A2-F30D-D929-9DFD3358DFD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62273466-08A2-F30D-D929-9DFD3358DFD2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{63CFD153-CDE7-7243-3E92-FF163BEEC596}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{63CFD153-CDE7-7243-3E92-FF163BEEC596}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{63CFD153-CDE7-7243-3E92-FF163BEEC596}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{63CFD153-CDE7-7243-3E92-FF163BEEC596}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98BAEE19-D567-C113-7C2A-EA3293CA8854}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98BAEE19-D567-C113-7C2A-EA3293CA8854}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98BAEE19-D567-C113-7C2A-EA3293CA8854}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98BAEE19-D567-C113-7C2A-EA3293CA8854}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E453FC57-CBB6-B8EA-8D44-9A4375152989}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E453FC57-CBB6-B8EA-8D44-9A4375152989}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E453FC57-CBB6-B8EA-8D44-9A4375152989}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E453FC57-CBB6-B8EA-8D44-9A4375152989}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DC9E3689-DBA9-C355-66A2-CB651AB4A363}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DC9E3689-DBA9-C355-66A2-CB651AB4A363}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DC9E3689-DBA9-C355-66A2-CB651AB4A363}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DC9E3689-DBA9-C355-66A2-CB651AB4A363}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B51B8077-431D-8D75-B2AC-1751850A37E0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B51B8077-431D-8D75-B2AC-1751850A37E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B51B8077-431D-8D75-B2AC-1751850A37E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B51B8077-431D-8D75-B2AC-1751850A37E0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EACEFC55-72FC-2BA7-F100-4483B09E3C7A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EACEFC55-72FC-2BA7-F100-4483B09E3C7A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EACEFC55-72FC-2BA7-F100-4483B09E3C7A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EACEFC55-72FC-2BA7-F100-4483B09E3C7A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B81831A3-9EBA-C204-F4F2-65382B3ED418}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B81831A3-9EBA-C204-F4F2-65382B3ED418}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B81831A3-9EBA-C204-F4F2-65382B3ED418}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B81831A3-9EBA-C204-F4F2-65382B3ED418}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D4BB7366-4705-5B06-AB12-14C1882B5AA1} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{62273466-08A2-F30D-D929-9DFD3358DFD2} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{63CFD153-CDE7-7243-3E92-FF163BEEC596} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{98BAEE19-D567-C113-7C2A-EA3293CA8854} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{E453FC57-CBB6-B8EA-8D44-9A4375152989} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{DC9E3689-DBA9-C355-66A2-CB651AB4A363} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{B51B8077-431D-8D75-B2AC-1751850A37E0} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{EACEFC55-72FC-2BA7-F100-4483B09E3C7A} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{B81831A3-9EBA-C204-F4F2-65382B3ED418} = {54574227-A0BA-4229-B395-A57FB213B569}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E2AC0185-2576-4182-8A24-7006A22D89C6}
