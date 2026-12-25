@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.13.12514.329 stable
+VisualStudioVersion = 18.13.12514.329
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ExtServerConfig", "ExtServerConfig\ExtServerConfig.csproj", "{6D49F5C4-2039-4309-A1ED-A3214E7A8613}"
 EndProject
@@ -47,6 +47,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlgMain.Common", "..\..\ScadaWeb\OpenPlugins\PlgMain.Common\PlgMain.Common.csproj", "{EACEFC55-72FC-2BA7-F100-4483B09E3C7A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaWebCommon.Subset", "..\..\ScadaWeb\ScadaWeb\ScadaWebCommon.Subset\ScadaWebCommon.Subset.csproj", "{B81831A3-9EBA-C204-F4F2-65382B3ED418}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DrvMqtt.Common", "..\..\ScadaComm\OpenDrivers\DrvMqtt.Common\DrvMqtt.Common.csproj", "{560C7657-E534-E599-719A-E9C3005401F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DrvMqttClient.Common", "..\..\ScadaComm\OpenDrivers\DrvMqttClient.Common\DrvMqttClient.Common.csproj", "{A250C3A2-0A16-71E5-020A-B7E0BB3CE0FC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -130,6 +134,14 @@ Global
 		{B81831A3-9EBA-C204-F4F2-65382B3ED418}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B81831A3-9EBA-C204-F4F2-65382B3ED418}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B81831A3-9EBA-C204-F4F2-65382B3ED418}.Release|Any CPU.Build.0 = Release|Any CPU
+		{560C7657-E534-E599-719A-E9C3005401F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{560C7657-E534-E599-719A-E9C3005401F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{560C7657-E534-E599-719A-E9C3005401F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{560C7657-E534-E599-719A-E9C3005401F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A250C3A2-0A16-71E5-020A-B7E0BB3CE0FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A250C3A2-0A16-71E5-020A-B7E0BB3CE0FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A250C3A2-0A16-71E5-020A-B7E0BB3CE0FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A250C3A2-0A16-71E5-020A-B7E0BB3CE0FC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -144,6 +156,8 @@ Global
 		{B51B8077-431D-8D75-B2AC-1751850A37E0} = {54574227-A0BA-4229-B395-A57FB213B569}
 		{EACEFC55-72FC-2BA7-F100-4483B09E3C7A} = {54574227-A0BA-4229-B395-A57FB213B569}
 		{B81831A3-9EBA-C204-F4F2-65382B3ED418} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{560C7657-E534-E599-719A-E9C3005401F4} = {54574227-A0BA-4229-B395-A57FB213B569}
+		{A250C3A2-0A16-71E5-020A-B7E0BB3CE0FC} = {54574227-A0BA-4229-B395-A57FB213B569}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E2AC0185-2576-4182-8A24-7006A22D89C6}
