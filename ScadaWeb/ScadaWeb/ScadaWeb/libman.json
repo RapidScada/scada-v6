@@ -4,7 +4,7 @@
   "libraries": [
     {
       "provider": "unpkg",
-      "library": "bootstrap@5.3.7",
+      "library": "bootstrap@5.3.9",
       "destination": "wwwroot/lib/bootstrap/",
       "files": [
         "dist/css/bootstrap-grid.css",
@@ -59,7 +59,7 @@
     },
     {
       "provider": "unpkg",
-      "library": "jquery@3.7.1",
+      "library": "jquery@3.8.0",
       "destination": "wwwroot/lib/jquery/",
       "files": [
         "LICENSE.txt",
@@ -87,7 +87,7 @@
     },
     {
       "provider": "unpkg",
-      "library": "pdfmake@0.2.20",
+      "library": "pdfmake@0.2.23",
       "destination": "wwwroot/lib/pdfmake/",
       "files": [
         "LICENSE",
@@ -100,7 +100,7 @@
     },
     {
       "provider": "unpkg",
-      "library": "hammerjs@2.0.8",
+      "library": "hammerjs@2.0.10",
       "destination": "wwwroot/lib/hammerjs/",
       "files": [
         "hammer.min.js",
