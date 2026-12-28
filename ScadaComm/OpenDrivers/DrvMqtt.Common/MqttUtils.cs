@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using MQTTnet;
+using System.Buffers;
 
 namespace Scada.Comm.Drivers.DrvMqtt
 {
@@ -31,9 +32,7 @@ namespace Scada.Comm.Drivers.DrvMqtt
         /// </summary>
         public static byte[] ConvertPayloadToArray(this MqttApplicationMessage applicationMessage)
         {
-            return applicationMessage.PayloadSegment == null 
-                ? null
-                : [.. applicationMessage.PayloadSegment];
+            return applicationMessage.Payload.IsEmpty ? null : applicationMessage.Payload.ToArray();
         }
     }
 }

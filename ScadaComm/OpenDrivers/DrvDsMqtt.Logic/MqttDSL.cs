@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using MQTTnet;
-using MQTTnet.Client;
 using MQTTnet.Packets;
 using MQTTnet.Protocol;
 using Scada.Comm.Config;
@@ -61,7 +60,7 @@ namespace Scada.Comm.Drivers.DrvDsMqtt.Logic
             commandTopic = dsOptions.PublishOptions.RootTopic + CommandTopic;
             dataLifetime = TimeSpan.FromSeconds(dsOptions.PublishOptions.DataLifetime);
             deviceFilter = dsOptions.PublishOptions.DeviceFilter.Count > 0 ?
-                new HashSet<int>(dsOptions.PublishOptions.DeviceFilter) : null;
+                dsOptions.PublishOptions.DeviceFilter.ToHashSet() : null;
             curDataQueue = new DataQueue<DeviceSlice>(true, dsOptions.PublishOptions.MaxQueueSize,
                 Locale.IsRussian ? "Очередь текущих данных" : "Current data queue") { RemoveExceeded = true };
 

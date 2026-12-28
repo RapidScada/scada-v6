@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using MQTTnet;
-using MQTTnet.Client;
 using MQTTnet.Packets;
 using Scada.Lang;
 using Scada.Log;
@@ -34,7 +33,7 @@ namespace Scada.Comm.Drivers.DrvMqtt
         {
             this.connectionOptions = connectionOptions ?? throw new ArgumentNullException(nameof(connectionOptions));
             this.log = log ?? throw new ArgumentNullException(nameof(log));
-            mqttClient = new MqttFactory().CreateMqttClient();
+            mqttClient = new MqttClientFactory().CreateMqttClient();
             clientOptions = connectionOptions.ToMqttClientOptions();
 
             connAttemptDT = DateTime.MinValue;
