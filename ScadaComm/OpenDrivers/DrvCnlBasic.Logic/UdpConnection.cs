@@ -5,13 +5,10 @@ using Scada.Comm.Channels;
 using Scada.Comm.Lang;
 using Scada.Lang;
 using Scada.Log;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
 
 namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
 {
@@ -288,7 +285,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
         {
             try
             {
-                List<string> lines = new List<string>();
+                List<string> lines = [];
                 stopReceived = false;
                 IPEndPoint endPoint = CreateRemoteEndPoint();
                 UdpClient.Client.ReceiveTimeout = DatagramReceiveTimeout;
@@ -303,7 +300,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
                     {
                         // get lines from the received data
                         int datagramLen = datagram.Length;
-                        StringBuilder sbLine = new StringBuilder(datagramLen);
+                        StringBuilder sbLine = new(datagramLen);
 
                         while (readPos < datagramLen && !stopReceived)
                         {

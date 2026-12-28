@@ -5,9 +5,7 @@ using Scada.Comm.Channels;
 using Scada.Comm.Config;
 using Scada.Comm.Devices;
 using Scada.Lang;
-using System;
 using System.IO.Ports;
-using System.Threading;
 
 namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
 {

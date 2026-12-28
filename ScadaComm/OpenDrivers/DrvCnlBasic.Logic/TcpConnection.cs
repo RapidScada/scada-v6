@@ -6,14 +6,10 @@ using Scada.Comm.Devices;
 using Scada.Comm.Lang;
 using Scada.Lang;
 using Scada.Log;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
 
 namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
 {
@@ -39,7 +35,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
         public TcpConnection(ILog log, TcpClient tcpClient)
             : base(log)
         {
-            boundDevices = new List<DeviceLogic>();
+            boundDevices = [];
             devicesCopy = null;
             connFailDT = DateTime.MinValue;
 
@@ -94,9 +90,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
             {
                 lock (boundDevices)
                 {
-                    if (devicesCopy == null)
-                        devicesCopy = boundDevices.ToArray();
-
+                    devicesCopy ??= boundDevices.ToArray();
                     return devicesCopy;
                 }
             }
@@ -286,7 +280,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
             try
             {
                 if (NetStream.DataAvailable)
-                    NetStream.Read(buffer, 0, buffer.Length);
+                    _ = NetStream.Read(buffer, 0, buffer.Length);
             }
             catch (Exception ex)
             {
@@ -419,12 +413,12 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
         {
             try
             {
-                List<string> lines = new List<string>();
+                List<string> lines = [];
                 stopReceived = false;
                 NetStream.ReadTimeout = OneByteReadTimeout;
                 Stopwatch stopwatch = Stopwatch.StartNew();
 
-                StringBuilder sbLine = new StringBuilder(MaxLineLength);
+                StringBuilder sbLine = new(MaxLineLength);
                 byte[] buffer = new byte[1];
 
                 while (!stopReceived && stopwatch.ElapsedMilliseconds <= timeout)
