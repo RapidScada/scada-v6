@@ -61,8 +61,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
             }
 
             // check the application certificate
-            bool haveAppCertificate = await opcApp.CheckApplicationInstanceCertificate(false,
-                CertificateFactory.DefaultKeySize, CertificateFactory.DefaultLifeTime);
+            bool haveAppCertificate = await opcApp.CheckApplicationInstanceCertificatesAsync(false);
 
             if (!haveAppCertificate)
             {
@@ -189,7 +188,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         /// <summary>
         /// Logs the session event.
         /// </summary>
-        private void SessionManager_SessionEvent(Session session, SessionEventReason reason)
+        private void SessionManager_SessionEvent(ISession session, SessionEventReason reason)
         {
             dsLog.WriteAction("{0} {1}", session.SessionDiagnostics.SessionName, reason.ToString().ToLowerInvariant());
         }
@@ -197,7 +196,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         /// <summary>
         /// Logs the subscription event.
         /// </summary>
-        private void SubscriptionManager_SubscriptionEvent(Subscription subscription, bool deleted)
+        private void SubscriptionManager_SubscriptionEvent(ISubscription subscription, bool deleted)
         {
             if (deleted)
             {
@@ -220,7 +219,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         public override void MakeReady()
         {
             dsLog.WriteBreak();
-            PrepareOpcServer().Wait();
+            PrepareOpcServer().GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -230,7 +229,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         {
             try
             {
-                StartOpcServer().Wait();
+                StartOpcServer().GetAwaiter().GetResult();
             }
             catch
             {

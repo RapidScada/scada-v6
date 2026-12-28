@@ -7,6 +7,7 @@ using Scada.Comm.Drivers.DrvDsOpcUaServer.Config;
 using Scada.Lang;
 using Scada.Log;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 
 namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
 {
@@ -59,8 +60,8 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
                     if (securityConfiguration.TrustedUserCertificates != null &&
                         securityConfiguration.UserIssuerCertificates != null)
                     {
-                        CertificateValidator validator = new();
-                        validator.Update(securityConfiguration).Wait();
+                        CertificateValidator validator = new(null);
+                        validator.UpdateAsync(securityConfiguration).GetAwaiter().GetResult();
                         validator.Update(
                             securityConfiguration.UserIssuerCertificates,
                             securityConfiguration.TrustedUserCertificates,
@@ -76,7 +77,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         /// <summary>
         /// Called when a client tries to change its user identity.
         /// </summary>
-        private void SessionManager_ImpersonateUser(Session session, ImpersonateEventArgs args)
+        private void SessionManager_ImpersonateUser(ISession session, ImpersonateEventArgs args)
         {
             if (args.NewIdentity is UserNameIdentityToken userNameToken)
             {
@@ -127,22 +128,18 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         /// </summary>
         private UserIdentity VerifyPassword(UserNameIdentityToken userNameToken)
         {
-            string username = userNameToken.UserName;
-            string password = userNameToken.DecryptedPassword;
-            string msg;
-
-            if (string.IsNullOrEmpty(username))
+            if (string.IsNullOrEmpty(userNameToken.UserName))
             {
-                msg = Locale.IsRussian ?
+                string msg = Locale.IsRussian ?
                     "Пустое имя пользователя не допускается" :
                     "Empty username is not allowed";
                 log.WriteError(msg);
                 throw new ServiceResultException(StatusCodes.BadIdentityTokenInvalid, msg);
             }
 
-            if (string.IsNullOrEmpty(password))
+            if (userNameToken.DecryptedPassword == null || userNameToken.DecryptedPassword.Length == 0)
             {
-                msg = Locale.IsRussian ?
+                string msg = Locale.IsRussian ?
                     "Пустой пароль не допускается" :
                     "Empty password is not allowed";
                 log.WriteError(msg);
@@ -154,6 +151,9 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
             //    return new SystemConfigurationIdentity(new UserIdentity(userNameToken));
 
             // standard user
+            string username = userNameToken.UserName;
+            string password = Encoding.UTF8.GetString(userNameToken.DecryptedPassword);
+
             if (username == options.Username && password == options.Password)
             {
                 log.WriteAction(Locale.IsRussian ?
@@ -161,13 +161,14 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
                     "User '{0}' accepted", username);
                 return new UserIdentity(userNameToken);
             }
-
-            msg = string.Format(Locale.IsRussian ?
-                "Неверное имя пользователя или пароль для '{0}'" :
-                "Invalid username or password for '{0}'", username);
-            log.WriteError(msg);
-            throw new ServiceResultException(new ServiceResult(StatusCodes.BadUserAccessDenied, "InvalidPassword",
-                LoadServerProperties().ProductUri, new LocalizedText(msg)));
+            else
+            {
+                string msg = string.Format(Locale.IsRussian ?
+                    "Неверное имя пользователя или пароль для '{0}'" :
+                    "Invalid username or password for '{0}'", username);
+                log.WriteError(msg);
+                throw new ServiceResultException(StatusCodes.BadUserAccessDenied, msg);
+            }
         }
 
         /// <summary>
@@ -177,7 +178,8 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         {
             try
             {
-                (certificateValidator ?? CertificateValidator).Validate(certificate);
+                ICertificateValidator validator = certificateValidator ?? CertificateValidator;
+                validator.ValidateAsync(certificate, CancellationToken.None).GetAwaiter().GetResult();
 
                 log.WriteAction(Locale.IsRussian ?
                     "Сертификат X.509 принят: {0}" :
@@ -187,7 +189,6 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
             {
                 string msg;
                 StatusCode statusCode;
-                string symbolicId;
 
                 if (ex is ServiceResultException se && se.StatusCode == StatusCodes.BadCertificateUseNotAllowed)
                 {
@@ -195,7 +196,6 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
                         "Некорректный сертификат X.509: {0}" :
                         "Invalid X.509 certificate: {0}", certificate.Subject);
                     statusCode = StatusCodes.BadIdentityTokenInvalid;
-                    symbolicId = "InvalidCertificate";
                 }
                 else
                 {
@@ -203,12 +203,10 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
                         "Недоверенный сертификат X.509: {0}" :
                         "Untrusted X.509 certificate: {0}", certificate.Subject);
                     statusCode = StatusCodes.BadIdentityTokenRejected;
-                    symbolicId = "UntrustedCertificate";
                 }
 
                 log.WriteError(msg);
-                throw new ServiceResultException(new ServiceResult(statusCode, symbolicId,
-                    LoadServerProperties().ProductUri, new LocalizedText(msg)));
+                throw new ServiceResultException(statusCode, msg);
             }
         }
 

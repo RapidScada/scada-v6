@@ -8,6 +8,7 @@ using Scada.Comm.Drivers.DrvOpcUa.Config;
 using Scada.Lang;
 using Scada.Log;
 using System.Reflection;
+using System.Text;
 
 namespace Scada.Comm.Drivers.DrvOpcUa
 {
@@ -174,8 +175,8 @@ namespace Scada.Comm.Drivers.DrvOpcUa
             // check application certificate
             if (connectionOptions.SecurityMode != MessageSecurityMode.None)
             {
-                bool haveAppCertificate = await application.CheckApplicationInstanceCertificate(
-                    false, CertificateFactory.DefaultKeySize, CertificateLifeTime);
+                bool haveAppCertificate = await application.CheckApplicationInstanceCertificatesAsync(
+                    false, CertificateLifeTime);
     
                 if (!haveAppCertificate)
                 {
@@ -197,9 +198,9 @@ namespace Scada.Comm.Drivers.DrvOpcUa
             EndpointDescription selectedEndpoint = SelectEndpoint();
             EndpointConfiguration endpointConfiguration = EndpointConfiguration.Create(config);
             ConfiguredEndpoint endpoint = new(null, selectedEndpoint, endpointConfiguration);
-            UserIdentity userIdentity = connectionOptions.AuthenticationMode == AuthenticationMode.Username ?
-                new UserIdentity(connectionOptions.Username, connectionOptions.Password) :
-                new UserIdentity(new AnonymousIdentityToken());
+            UserIdentity userIdentity = connectionOptions.AuthenticationMode == AuthenticationMode.Username 
+                ? new UserIdentity(connectionOptions.Username, Encoding.UTF8.GetBytes(connectionOptions.Password))
+                : new UserIdentity(new AnonymousIdentityToken());
 
             OpcSession = await Session.Create(config, endpoint, false, GetSessionName(),
                 (uint)config.ClientConfiguration.DefaultSessionTimeout, userIdentity, null);

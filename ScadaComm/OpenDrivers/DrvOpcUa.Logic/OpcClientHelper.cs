@@ -216,7 +216,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
                     "Connect to {0}",
                     connectionOptions.ServerUrl);
 
-                ConnectAsync().Wait();
+                ConnectAsync().GetAwaiter().GetResult();
                 OpcSession.KeepAlive += OpcSession_KeepAlive;
                 OpcSession.Notification += OpcSession_Notification;
                 lastNotifDT = DateTime.UtcNow;
