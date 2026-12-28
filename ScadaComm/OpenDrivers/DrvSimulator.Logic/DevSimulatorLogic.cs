@@ -7,7 +7,6 @@ using Scada.Comm.Lang;
 using Scada.Data.Const;
 using Scada.Data.Models;
 using Scada.Lang;
-using System;
 
 namespace Scada.Comm.Drivers.DrvSimulator.Logic
 {
@@ -33,7 +32,7 @@ namespace Scada.Comm.Drivers.DrvSimulator.Logic
         /// <summary>
         /// The random number generator.
         /// </summary>
-        private readonly Random Random = new Random();
+        private readonly Random Random = new();
         /// <summary>
         /// The array containing random values.
         /// </summary>
@@ -56,7 +55,7 @@ namespace Scada.Comm.Drivers.DrvSimulator.Logic
         /// </summary>
         private void SimulateInputs()
         {
-            double Frac(double d)
+            static double Frac(double d)
             {
                 return d - Math.Truncate(d);
             }
@@ -80,7 +79,7 @@ namespace Scada.Comm.Drivers.DrvSimulator.Logic
         /// </summary>
         private void SimulateArray()
         {
-            randomArray = randomArray ?? new double[DeviceTags[TagCode.RA].DataLength];
+            randomArray ??= new double[DeviceTags[TagCode.RA].DataLength];
 
             for (int i = 0; i < randomArray.Length; i++)
             {
@@ -140,7 +139,7 @@ namespace Scada.Comm.Drivers.DrvSimulator.Logic
             {
                 // demonstrate how to create a historical data slice
                 DateTime now = DateTime.UtcNow;
-                DeviceSlice deviceSlice = new DeviceSlice(
+                DeviceSlice deviceSlice = new(
                     new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0, DateTimeKind.Utc),
                     1, 1);
                 deviceSlice.DeviceTags[0] = DeviceTags[TagCode.Sin];

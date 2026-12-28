@@ -7,7 +7,6 @@ using Scada.Comm.Devices;
 using Scada.Comm.Lang;
 using Scada.Data.Models;
 using Scada.Lang;
-using System;
 using System.Diagnostics;
 
 namespace Scada.Comm.Drivers.DrvTester.Logic
@@ -45,8 +44,7 @@ namespace Scada.Comm.Drivers.DrvTester.Logic
         /// </summary>
         public override void OnConnectionSet()
         {
-            if (Connection != null)
-                Connection.NewLine = "\x0D";
+            Connection?.NewLine = "\x0D";
         }
 
         /// <summary>
@@ -98,7 +96,7 @@ namespace Scada.Comm.Drivers.DrvTester.Logic
             }
             else if (cmd.CmdCode == "SendBin" || cmd.CmdNum == 2)
             {
-                byte[] buffer = cmd.CmdData ?? Array.Empty<byte>();
+                byte[] buffer = cmd.CmdData ?? [];
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 Connection.Write(buffer, 0, buffer.Length);
 
