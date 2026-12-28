@@ -1,8 +1,6 @@
 ﻿// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
-using System.Collections.Generic;
-
 namespace Scada.Comm.Drivers.DrvModbus.Protocol
 {
     /// <summary>
@@ -23,8 +21,8 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
             cmdByCode = null;
 
             Addr = 0;
-            ElemGroups = new List<ElemGroup>();
-            Cmds = new List<ModbusCmd>();
+            ElemGroups = [];
+            Cmds = [];
         }
 
 
@@ -65,8 +63,8 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
         /// </summary>
         public void InitCmdMap()
         {
-            cmdByNum = new Dictionary<int, ModbusCmd>();
-            cmdByCode = new Dictionary<string, ModbusCmd>();
+            cmdByNum = [];
+            cmdByCode = [];
 
             foreach (ModbusCmd cmd in Cmds)
             {

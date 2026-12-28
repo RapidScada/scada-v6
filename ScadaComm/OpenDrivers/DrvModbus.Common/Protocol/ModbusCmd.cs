@@ -1,8 +1,6 @@
 ﻿// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
-using System;
-
 namespace Scada.Comm.Drivers.DrvModbus.Protocol
 {
     /// <summary>
@@ -158,15 +156,9 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
                 }
                 else
                 {
-
-                    byte[] data = dataLength == 2 ?
-                        new byte[] // standard Modbus
-                        {
-                            (byte)(Value / 256),
-                            (byte)(Value % 256)
-                        } :
-                        Data;
-
+                    byte[] data = dataLength == 2
+                        ? [(byte)(Value / 256), (byte)(Value % 256)] // standard Modbus
+                        : Data;
                     ModbusUtils.ApplyByteOrder(data, 0, ReqPDU, 3, dataLength, ByteOrder, false);
                 }
 

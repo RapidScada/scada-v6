@@ -2,8 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using Scada.Comm.Drivers.DrvModbus.Protocol;
-using System;
-using System.Collections.Generic;
 using System.Xml;
 
 namespace Scada.Comm.Drivers.DrvModbus.Config
@@ -77,9 +75,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Config
         /// </summary>
         public virtual void LoadFromXml(XmlElement xmlElem)
         {
-            if (xmlElem == null)
-                throw new ArgumentNullException(nameof(xmlElem));
-
+            ArgumentNullException.ThrowIfNull(xmlElem);
             Active = xmlElem.GetAttrAsBool("active");
             DataBlock = xmlElem.GetAttrAsEnum("dataBlock", xmlElem.GetAttrAsEnum<DataBlock>("tableType"));
             Address = xmlElem.GetAttrAsInt("address");
@@ -111,9 +107,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Config
         /// </summary>
         public virtual void SaveToXml(XmlElement xmlElem)
         {
-            if (xmlElem == null)
-                throw new ArgumentNullException(nameof(xmlElem));
-
+            ArgumentNullException.ThrowIfNull(xmlElem);
             xmlElem.SetAttribute("active", Active);
             xmlElem.SetAttribute("dataBlock", DataBlock);
             xmlElem.SetAttribute("address", Address);

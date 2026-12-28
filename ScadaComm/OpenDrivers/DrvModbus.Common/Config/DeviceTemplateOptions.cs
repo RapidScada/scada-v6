@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using Scada.Comm.Drivers.DrvModbus.Protocol;
-using System;
 using System.Xml;
 
 namespace Scada.Comm.Drivers.DrvModbus.Config
@@ -66,8 +65,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Config
         /// </summary>
         public virtual void LoadFromXml(XmlElement xmlElem)
         {
-            if (xmlElem == null)
-                throw new ArgumentNullException(nameof(xmlElem));
+            ArgumentNullException.ThrowIfNull(xmlElem);
 
             byteOrderArr2 = null;
             byteOrderArr4 = null;
@@ -85,9 +83,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Config
         /// </summary>
         public virtual void SaveToXml(XmlElement xmlElem)
         {
-            if (xmlElem == null)
-                throw new ArgumentNullException(nameof(xmlElem));
-
+            ArgumentNullException.ThrowIfNull(xmlElem);
             xmlElem.AppendElem("ZeroAddr", ZeroAddr);
             xmlElem.AppendElem("DecAddr", DecAddr);
             xmlElem.AppendElem("DefByteOrder2", DefByteOrder2);
@@ -103,18 +99,15 @@ namespace Scada.Comm.Drivers.DrvModbus.Config
             switch (byteCnt)
             {
                 case 2:
-                    if (byteOrderArr2 == null)
-                        byteOrderArr2 = ModbusUtils.ParseByteOrder(DefByteOrder2);
+                    byteOrderArr2 ??= ModbusUtils.ParseByteOrder(DefByteOrder2);
                     return byteOrderArr2;
 
                 case 4:
-                    if (byteOrderArr4 == null)
-                        byteOrderArr4 = ModbusUtils.ParseByteOrder(DefByteOrder4);
+                    byteOrderArr4 ??= ModbusUtils.ParseByteOrder(DefByteOrder4);
                     return byteOrderArr4;
 
                 case 8:
-                    if (byteOrderArr8 == null)
-                        byteOrderArr8 = ModbusUtils.ParseByteOrder(DefByteOrder8);
+                    byteOrderArr8 ??= ModbusUtils.ParseByteOrder(DefByteOrder8);
                     return byteOrderArr8;
 
                 default:
