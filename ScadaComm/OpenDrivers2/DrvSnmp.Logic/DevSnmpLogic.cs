@@ -1,8 +1,6 @@
 ﻿// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
-using Lextm.SharpSnmpLib;
-using Lextm.SharpSnmpLib.Messaging;
 using Scada.Comm.Config;
 using Scada.Comm.Devices;
 using Scada.Comm.Drivers.DrvSnmp.Config;
@@ -32,7 +30,7 @@ namespace Scada.Comm.Drivers.DrvSnmp.Logic
         private class VarGroup
         {
             public VarGroupConfig Config { get; init; }
-            public List<Variable> Variables { get; } = new();
+            public List<Variable> Variables { get; } = [];
             public int StartTagIndex { get; init; }
         }
 
@@ -70,12 +68,12 @@ namespace Scada.Comm.Drivers.DrvSnmp.Logic
             ConnectionRequired = false;
 
             config = new SnmpDeviceConfig();
-            varGroups = new List<VarGroup>();
+            varGroups = [];
 
             fatalError = false;
             endPoint = null;
-            readCommunity = null;
-            writeCommunity = null;
+            readCommunity = OctetString.Empty;
+            writeCommunity = OctetString.Empty;
             snmpVersion = VersionCode.V2;
         }
 
@@ -255,7 +253,7 @@ namespace Scada.Comm.Drivers.DrvSnmp.Logic
                     SnmpDataToString(variable.Data, variableConfig));
 
                 IList<Variable> sentVars = Messenger.Set(snmpVersion, endPoint, writeCommunity,
-                    new List<Variable>() { variable }, PollingOptions.Timeout);
+                    [variable], PollingOptions.Timeout);
 
                 if (sentVars == null || sentVars.Count != 1 || sentVars[0].Id != variable.Id)
                 {
@@ -446,7 +444,7 @@ namespace Scada.Comm.Drivers.DrvSnmp.Logic
                             'o' => new ObjectIdentifier(valStr),
                             's' => new OctetString(valStr),
                             'x' => new OctetString(ByteTool.Convert(valStr)),
-                            'd' => new OctetString(ByteTool.ConvertDecimal(valStr)),
+                            'd' => new OctetString(ByteTool.Convert(valStr)),
                             'n' => new Null(),
                             _ => null
                         };
