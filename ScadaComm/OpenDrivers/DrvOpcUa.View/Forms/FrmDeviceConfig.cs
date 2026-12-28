@@ -495,10 +495,22 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
 
                     ReferenceDescriptionCollection browseResults = browser.BrowseAsync(nodeId)
                         .AsTask().GetAwaiter().GetResult();
+                    HashSet<NodeId> addedNodeIds = [];
                     nodeCollection.Clear();
 
                     foreach (ReferenceDescription rd in browseResults)
                     {
+                        // nodes may have multiple references (e.g. Organizes, HasComponent)
+                        // ancestor back-references cause infinite trees
+                        NodeId childNodeId = ExpandedNodeId.ToNodeId(rd.NodeId, opcSession.NamespaceUris);
+
+                        if (childNodeId != null && 
+                            (!addedNodeIds.Add(childNodeId) || IsAncestorNode(treeNode, childNodeId)))
+                        {
+                            continue;
+                        }
+
+                        // create child node
                         TreeNode childNode = TreeViewExtensions.CreateNode(rd.DisplayName, SelectImageKey(rd.NodeClass));
                         childNode.Tag = new ServerNodeTag(rd, opcSession.NamespaceUris);
                         childNode.ContextMenuStrip = SelectContextMenu(rd.NodeClass);
@@ -524,6 +536,20 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
             {
                 tvServer.EndUpdate();
             }
+        }
+
+        /// <summary>
+        /// Checks whether the node ID belongs to the specified tree node or one of its ancestors.
+        /// </summary>
+        private static bool IsAncestorNode(TreeNode treeNode, NodeId nodeId)
+        {
+            for (TreeNode node = treeNode; node != null; node = node.Parent)
+            {
+                if (node.Tag is ServerNodeTag tag && tag.NodeId == nodeId)
+                    return true;
+            }
+
+            return nodeId == ObjectIds.ObjectsFolder;
         }
 
         /// <summary>
