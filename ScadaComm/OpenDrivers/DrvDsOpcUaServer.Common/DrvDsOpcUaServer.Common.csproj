@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <RootNamespace>Scada.Comm.Drivers.DrvDsOpcUaServer</RootNamespace>
@@ -14,6 +14,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\ScadaCommon\ScadaCommon.Log\ScadaCommon.Log.csproj" />
+    <ProjectReference Include="..\..\..\ScadaCommon\ScadaCommon\ScadaCommon.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="Config\DrvDsOpcUaServer.Linux.xml" />
     <None Remove="Config\DrvDsOpcUaServer.Win.xml" />
   </ItemGroup>
@@ -21,15 +26,6 @@
   <ItemGroup>
     <EmbeddedResource Include="Config\DrvDsOpcUaServer.Linux.xml" />
     <EmbeddedResource Include="Config\DrvDsOpcUaServer.Win.xml" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="ScadaCommon">
-      <HintPath>..\..\..\ScadaCommon\ScadaCommon\bin\Release\netstandard2.0\ScadaCommon.dll</HintPath>
-    </Reference>
-    <Reference Include="ScadaCommon.Log">
-      <HintPath>..\..\..\ScadaCommon\ScadaCommon.Log\bin\Release\netstandard2.0\ScadaCommon.Log.dll</HintPath>
-    </Reference>
   </ItemGroup>
 
 </Project>
