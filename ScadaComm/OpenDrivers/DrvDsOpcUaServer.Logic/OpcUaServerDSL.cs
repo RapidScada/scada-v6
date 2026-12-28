@@ -42,10 +42,10 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         /// <summary>
         /// Prepares OPC UA server for operating.
         /// </summary>
-        private async Task PrepareOpcServer()
+        private async Task PrepareOpcServerAsync()
         {
             // create OPC application instance
-            opcApp = new ApplicationInstance
+            opcApp = new ApplicationInstance((ITelemetryContext)null)
             {
                 ApplicationName = DataSourceConfig.Name,
                 ApplicationType = ApplicationType.Server,
@@ -57,7 +57,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
 
             using (Stream stream = PrepareOpcConfig())
             {
-                opcConfig = await opcApp.LoadApplicationConfiguration(stream, false);
+                opcConfig = await opcApp.LoadApplicationConfigurationAsync(stream, false);
             }
 
             // check the application certificate
@@ -111,9 +111,9 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         /// <summary>
         /// Starts OPC UA server.
         /// </summary>
-        private async Task StartOpcServer()
+        private async Task StartOpcServerAsync()
         {
-            await opcApp.Start(opcServer);
+            await opcApp.StartAsync(opcServer);
 
             StringBuilder sbStartInfo = new(Locale.IsRussian ?
                 "Сервер OPC UA запущен" :
@@ -149,11 +149,11 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         /// <summary>
         /// Stops and disposes OPC UA server.
         /// </summary>
-        private void StopOpcServer()
+        private async Task StopOpcServerAsync()
         {
             if (opcServer != null)
             {
-                opcServer.Stop();
+                await opcServer.StopAsync();
                 dsLog.WriteAction(Locale.IsRussian ?
                     "Сервер OPC UA остановлен" :
                     "OPC UA server stopped");
@@ -219,7 +219,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         public override void MakeReady()
         {
             dsLog.WriteBreak();
-            PrepareOpcServer().GetAwaiter().GetResult();
+            PrepareOpcServerAsync().GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -229,7 +229,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         {
             try
             {
-                StartOpcServer().GetAwaiter().GetResult();
+                StartOpcServerAsync().GetAwaiter().GetResult();
             }
             catch
             {
@@ -243,7 +243,7 @@ namespace Scada.Comm.Drivers.DrvDsOpcUaServer.Logic
         /// </summary>
         public override void Close()
         {
-            StopOpcServer();
+            StopOpcServerAsync().GetAwaiter().GetResult();
             dsLog.WriteBreak();
         }
 

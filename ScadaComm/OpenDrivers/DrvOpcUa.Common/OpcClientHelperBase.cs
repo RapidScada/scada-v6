@@ -26,6 +26,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa
         protected readonly OpcConnectionOptions connectionOptions; // the connection options
         protected readonly ILog log;                               // implements logging
         protected readonly long helperID;                          // the random ID
+        protected readonly ISessionFactory sessionFactory;         // creates sessions
 
 
         /// <summary>
@@ -36,6 +37,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa
             this.connectionOptions = connectionOptions ?? throw new ArgumentNullException(nameof(connectionOptions));
             this.log = log ?? throw new ArgumentNullException(nameof(log));
             helperID = ScadaUtils.GenerateUniqueID();
+            sessionFactory = new DefaultSessionFactory(null);
 
             AutoAccept = false;
             OpcSession = null;
@@ -77,7 +79,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa
         /// <summary>
         /// Selects an OPC endpoint according to the connection options.
         /// </summary>
-        private EndpointDescription SelectEndpoint()
+        private async Task<EndpointDescription> SelectEndpointAsync()
         {
             // see CoreClientUtils.SelectEndpoint method
             // https://github.com/OPCFoundation/UA-.NETStandard/blob/master/Libraries/Opc.Ua.Client/CoreClientUtils.cs
@@ -87,10 +89,12 @@ namespace Scada.Comm.Drivers.DrvOpcUa
             endpointConfiguration.OperationTimeout = CoreClientUtils.DefaultDiscoverTimeout;
 
             // connect to the server's discovery endpoint and find the available configuration
-            using DiscoveryClient client = DiscoveryClient.Create(discoveryUrl, endpointConfiguration);
+            using DiscoveryClient client = await DiscoveryClient.CreateAsync(
+                discoveryUrl, endpointConfiguration, (ITelemetryContext)null);
             string securityPolicy = connectionOptions.GetSecurityPolicy();
+            EndpointDescriptionCollection endpoints = await client.GetEndpointsAsync(null);
 
-            foreach (EndpointDescription endpoint in client.GetEndpoints(null))
+            foreach (EndpointDescription endpoint in endpoints)
             {
                 if (endpoint.EndpointUrl.StartsWith(discoveryUrl.Scheme) &&
                     endpoint.SecurityMode == connectionOptions.SecurityMode &&
@@ -157,7 +161,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa
             // see client exmaple
             // https://github.com/OPCFoundation/UA-.NETStandard/blob/master/Applications/ConsoleReferenceClient/UAClient.cs
 
-            ApplicationInstance application = new()
+            ApplicationInstance application = new((ITelemetryContext)null)
             {
                 ApplicationName = GetAppName(),
                 ApplicationType = ApplicationType.Client,
@@ -169,7 +173,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa
 
             using (Stream stream = ReadConfiguration())
             {
-                config = await application.LoadApplicationConfiguration(stream, false);
+                config = await application.LoadApplicationConfigurationAsync(stream, false);
             }
 
             // check application certificate
@@ -184,9 +188,19 @@ namespace Scada.Comm.Drivers.DrvOpcUa
                         "Сертификат экземпляра приложения недействителен." :
                         "Application instance certificate is invalid.");
                 }
-    
-                config.ApplicationUri = X509Utils.GetApplicationUriFromCertificate(
+
+                IReadOnlyList<string> uris = X509Utils.GetApplicationUrisFromCertificate(
                     config.SecurityConfiguration.ApplicationCertificate.Certificate);
+
+                if (uris.Count == 0)
+                {
+                    throw new ScadaException(Locale.IsRussian ?
+                        "В сертификате экземпляра приложения отсутствует URI приложения." :
+                        "Application instance certificate does not contain an application URI.");
+                }
+
+                if (!uris.Contains(config.ApplicationUri, StringComparer.Ordinal))
+                    config.ApplicationUri = uris[0];
     
                 if (config.SecurityConfiguration.AutoAcceptUntrustedCertificates)
                     AutoAccept = true;
@@ -195,15 +209,15 @@ namespace Scada.Comm.Drivers.DrvOpcUa
             }
 
             // create session
-            EndpointDescription selectedEndpoint = SelectEndpoint();
+            EndpointDescription selectedEndpoint = await SelectEndpointAsync();
             EndpointConfiguration endpointConfiguration = EndpointConfiguration.Create(config);
             ConfiguredEndpoint endpoint = new(null, selectedEndpoint, endpointConfiguration);
             UserIdentity userIdentity = connectionOptions.AuthenticationMode == AuthenticationMode.Username 
                 ? new UserIdentity(connectionOptions.Username, Encoding.UTF8.GetBytes(connectionOptions.Password))
                 : new UserIdentity(new AnonymousIdentityToken());
 
-            OpcSession = await Session.Create(config, endpoint, false, GetSessionName(),
-                (uint)config.ClientConfiguration.DefaultSessionTimeout, userIdentity, null);
+            OpcSession = await sessionFactory.CreateAsync(config, endpoint, false, GetSessionName(),
+                (uint)config.ClientConfiguration.DefaultSessionTimeout, userIdentity, null, CancellationToken.None);
 
             log.WriteLine(Locale.IsRussian ?
                 "OPC-сессия создана успешно" :

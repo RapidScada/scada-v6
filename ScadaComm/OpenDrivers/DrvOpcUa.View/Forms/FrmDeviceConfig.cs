@@ -409,7 +409,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Connects to the OPC server.
         /// </summary>
-        private async Task<bool> ConnectToOpcServer()
+        private async Task<bool> ConnectToOpcServerAsync()
         {
             try
             {
@@ -441,11 +441,8 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         {
             try
             {
-                if (opcSession != null)
-                {
-                    opcSession.Close();
-                    opcSession = null;
-                }
+                opcSession?.CloseAsync().GetAwaiter().GetResult();
+                opcSession = null;
             }
             catch (Exception ex)
             {
@@ -496,7 +493,8 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                         ReferenceTypeId = ReferenceTypeIds.HierarchicalReferences
                     };
 
-                    ReferenceDescriptionCollection browseResults = browser.Browse(nodeId);
+                    ReferenceDescriptionCollection browseResults = browser.BrowseAsync(nodeId)
+                        .AsTask().GetAwaiter().GetResult();
                     nodeCollection.Clear();
 
                     foreach (ReferenceDescription rd in browseResults)
@@ -512,8 +510,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                         nodeCollection.Add(childNode);
                     }
 
-                    if (serverNodeTag != null)
-                        serverNodeTag.IsFilled = true;
+                    serverNodeTag?.IsFilled = true;
                 }
 
                 return true;
@@ -705,11 +702,11 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                     }
                 ];
 
-                opcSession.Read(null, 0, TimestampsToReturn.Neither, nodesToRead,
-                    out DataValueCollection results, out DiagnosticInfoCollection diagnosticInfos);
-                ClientBase.ValidateResponse(results, nodesToRead);
-                ClientBase.ValidateDiagnosticInfos(diagnosticInfos, nodesToRead);
-                DataValue nodeValue = results[0];
+                ReadResponse response = opcSession.ReadAsync(null, 0, TimestampsToReturn.Neither, 
+                    nodesToRead, CancellationToken.None).GetAwaiter().GetResult();
+                ClientBase.ValidateResponse(response.Results, nodesToRead);
+                ClientBase.ValidateDiagnosticInfos(response.DiagnosticInfos, nodesToRead);
+                DataValue nodeValue = response.Results[0];
 
                 if (StatusCode.IsNotGood(nodeValue.StatusCode) || nodeValue.Value == null)
                     throw new ScadaException(DriverPhrases.UnableToReadData);
@@ -816,7 +813,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
 
         private void FrmDeviceConfig_FormClosed(object sender, FormClosedEventArgs e)
         {
-            opcSession?.Close();
+            opcSession?.CloseAsync().GetAwaiter().GetResult();
         }
 
 
@@ -891,7 +888,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         {
             if (string.IsNullOrWhiteSpace(lineConfig.ConnectionOptions.ServerUrl))
                 ScadaUiUtils.ShowError(DriverPhrases.ServerUrlRequired);
-            else if (await ConnectToOpcServer())
+            else if (await ConnectToOpcServerAsync())
                 BrowseServerNode(null);
         }
 

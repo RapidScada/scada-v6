@@ -352,9 +352,10 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
                     Value = new DataValue(new Variant(itemVal))
                 };
 
-                opcSession.Write(null, [valueToWrite], out StatusCodeCollection results, out _);
+                WriteResponse response = opcSession.WriteAsync(null, [valueToWrite], CancellationToken.None)
+                    .GetAwaiter().GetResult();
 
-                if (StatusCode.IsGood(results[0]))
+                if (StatusCode.IsGood(response.Results[0]))
                 {
                     Log.WriteLine(CommPhrases.ResponseOK);
                     return true;
@@ -383,10 +384,11 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
                     "Вызов метода {0}" :
                     "Call the {0} method", commandConfig.DisplayName);
 
-                IList<object> methodResults = opcSession.Call(
+                IList<object> methodResults = opcSession.CallAsync(
                     new NodeId(commandConfig.ParentNodeID),
                     new NodeId(commandConfig.NodeID),
-                    GetMethodArgs(cmdData));
+                    CancellationToken.None,
+                    GetMethodArgs(cmdData)).GetAwaiter().GetResult();
 
                 if (methodResults != null)
                 {
@@ -503,8 +505,9 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
 
                 // read history
                 ExtensionObject eo = new(details.TypeId, details);
-                opcSession.HistoryRead(null, eo, TimestampsToReturn.Both, false, nodesToRead, 
-                    out HistoryReadResultCollection results, out DiagnosticInfoCollection diagnosticInfos);
+                HistoryReadResponse response = opcSession.HistoryReadAsync(null, eo, TimestampsToReturn.Both, 
+                    false, nodesToRead, CancellationToken.None).GetAwaiter().GetResult();
+                HistoryReadResultCollection results = response.Results;
 
                 if (results == null || results.Count == 0)
                 {

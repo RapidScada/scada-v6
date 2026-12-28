@@ -49,7 +49,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                 // request attributes
                 ReadValueIdCollection nodesToRead = [];
 
-                foreach (uint attributeId in Attributes.GetIdentifiers())
+                foreach (uint attributeId in Attributes.Identifiers)
                 {
                     nodesToRead.Add(new ReadValueId
                     {
@@ -58,16 +58,16 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                     });
                 }
 
-                opcSession.Read(null, 0, TimestampsToReturn.Neither, nodesToRead,
-                    out DataValueCollection results, out DiagnosticInfoCollection diagnosticInfos);
-                ClientBase.ValidateResponse(results, nodesToRead);
-                ClientBase.ValidateDiagnosticInfos(diagnosticInfos, nodesToRead);
+                ReadResponse response = opcSession.ReadAsync(null, 0, TimestampsToReturn.Neither,
+                    nodesToRead, CancellationToken.None).GetAwaiter().GetResult();
+                ClientBase.ValidateResponse(response.Results, nodesToRead);
+                ClientBase.ValidateDiagnosticInfos(response.DiagnosticInfos, nodesToRead);
 
                 // display attributes
                 for (int i = 0; i < nodesToRead.Count; i++)
                 {
                     ReadValueId readValueId = nodesToRead[i];
-                    DataValue dataValue = results[i];
+                    DataValue dataValue = response.Results[i];
 
                     if (dataValue.StatusCode != StatusCodes.BadAttributeIdInvalid)
                     {
@@ -99,7 +99,8 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                 case Attributes.DataType:
                     if (value is NodeId dataTypeId)
                     {
-                        INode dataType = opcSession.NodeCache.Find(dataTypeId);
+                        INode dataType = opcSession.NodeCache.FindAsync(dataTypeId)
+                            .AsTask().GetAwaiter().GetResult();
                         if (dataType != null)
                             return dataType.DisplayName.Text;
                     }
