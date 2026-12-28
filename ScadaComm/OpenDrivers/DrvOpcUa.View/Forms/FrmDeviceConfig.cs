@@ -33,6 +33,15 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
             public const string Variable = "variable.png";
         }
 
+        /// <summary>
+        /// Describes a data type of a node.
+        /// </summary>
+        private class DataTypeInfo
+        {
+            public string FullName { get; set; }
+            public bool IsArray { get; set; }
+        }
+
         private readonly AppDirs appDirs;              // the application directories
         private readonly int lineNum;                  // the communication line number
         private readonly int deviceNum;                // the device number
@@ -437,12 +446,15 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Disconnects from the OPC server.
         /// </summary>
-        private void DisconnectFromOpcServer()
+        private async Task DisconnectFromOpcServerAsync()
         {
             try
             {
-                opcSession?.CloseAsync().GetAwaiter().GetResult();
-                opcSession = null;
+                if (opcSession != null)
+                {
+                    await opcSession.CloseAsync();
+                    opcSession = null;
+                }
             }
             catch (Exception ex)
             {
@@ -459,7 +471,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Browses the server node.
         /// </summary>
-        private bool BrowseServerNode(TreeNode treeNode)
+        private async Task<bool> BrowseServerNodeAsync(TreeNode treeNode)
         {
             try
             {
@@ -493,8 +505,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                         ReferenceTypeId = ReferenceTypeIds.HierarchicalReferences
                     };
 
-                    ReferenceDescriptionCollection browseResults = browser.BrowseAsync(nodeId)
-                        .AsTask().GetAwaiter().GetResult();
+                    ReferenceDescriptionCollection browseResults = await browser.BrowseAsync(nodeId);
                     HashSet<NodeId> addedNodeIds = [];
                     nodeCollection.Clear();
 
@@ -555,7 +566,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Adds a new subscription item or command to the configuration.
         /// </summary>
-        private bool AddItem(TreeNode serverNode)
+        private async Task<bool> AddItemAsync(TreeNode serverNode)
         {
             if (serverNode?.Tag is ServerNodeTag serverNodeTag)
             {
@@ -568,13 +579,13 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                     }
                     else if (serverNodeTag.ClassIs(NodeClass.Variable))
                     {
-                        AddWriteItemCommand(serverNodeTag);
+                        await AddWriteItemCommandAsync(serverNodeTag);
                         return true;
                     }
                 }
                 else if (serverNodeTag.ClassIs(NodeClass.Variable))
                 {
-                    AddItemsToSubscription([serverNodeTag]);
+                    await AddItemsToSubscriptionAsync([serverNodeTag]);
                     return true;
                 }
             }
@@ -585,7 +596,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Adds new subscription items to the configuration.
         /// </summary>
-        private void AddItemsToSubscription(List<ServerNodeTag> serverNodeTags)
+        private async Task AddItemsToSubscriptionAsync(List<ServerNodeTag> serverNodeTags)
         {
             // find subscription
             TreeNode deviceNode = tvDevice.SelectedNode;
@@ -624,10 +635,10 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                         Tag = new ItemConfigTag(0)
                     };
 
-                    if (GetDataType(serverNodeTag.NodeId, out string dataTypeName, out bool isArray))
+                    if (await GetDataTypeAsync(serverNodeTag.NodeId) is DataTypeInfo dataTypeInfo)
                     {
-                        itemConfig.DataTypeName = dataTypeName;
-                        itemConfig.IsArray = isArray;
+                        itemConfig.DataTypeName = dataTypeInfo.FullName;
+                        itemConfig.IsArray = dataTypeInfo.IsArray;
                     }
 
                     // add monitored item
@@ -648,15 +659,14 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Adds a new command of the WriteItem type to the configuration.
         /// </summary>
-        private void AddWriteItemCommand(ServerNodeTag serverNodeTag)
+        private async Task AddWriteItemCommandAsync(ServerNodeTag serverNodeTag)
         {
             WriteItemCommandConfig commandConfig = new()
             {
                 DisplayName = serverNodeTag.DisplayName,
                 CmdCode = GetTagCode(serverNodeTag),
                 NodeID = serverNodeTag.NodeIdStr,
-                DataTypeName = GetDataType(serverNodeTag.NodeId, out string dataTypeName, out _) ?
-                        dataTypeName : ""
+                DataTypeName = (await GetDataTypeAsync(serverNodeTag.NodeId)).FullName ?? ""
             };
 
             tvDevice.Insert(commandsNode, CreateCommandNode(commandConfig), deviceConfig.Commands, commandConfig);
@@ -710,7 +720,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Gets the data type name of the node.
         /// </summary>
-        private bool GetDataType(NodeId nodeId, out string dataTypeName, out bool isArray)
+        private async Task<DataTypeInfo> GetDataTypeAsync(NodeId nodeId)
         {
             ArgumentNullException.ThrowIfNull(nodeId, nameof(nodeId));
 
@@ -728,8 +738,8 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                     }
                 ];
 
-                ReadResponse response = opcSession.ReadAsync(null, 0, TimestampsToReturn.Neither, 
-                    nodesToRead, CancellationToken.None).GetAwaiter().GetResult();
+                ReadResponse response = await opcSession.ReadAsync(null, 0, TimestampsToReturn.Neither,
+                    nodesToRead, CancellationToken.None);
                 ClientBase.ValidateResponse(response.Results, nodesToRead);
                 ClientBase.ValidateDiagnosticInfos(response.DiagnosticInfos, nodesToRead);
                 DataValue nodeValue = response.Results[0];
@@ -739,16 +749,16 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
 
                 Type dataType = nodeValue.Value.GetType();
                 Type elemType = dataType.IsArray ? dataType.GetElementType() : dataType;
-                dataTypeName = elemType.FullName;
-                isArray = dataType.IsArray && elemType != typeof(string); // string array not supported
-                return true;
+                return new DataTypeInfo
+                {
+                    FullName = elemType.FullName,
+                    IsArray = dataType.IsArray && elemType != typeof(string) // string array not supported
+                };
             }
             catch (Exception ex)
             {
                 ScadaUiUtils.ShowError(ex.BuildErrorMessage(DriverPhrases.GetDataTypeError));
-                dataTypeName = "";
-                isArray = false;
-                return false;
+                return null;
             }
         }
 
@@ -837,9 +847,9 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
             }
         }
 
-        private void FrmDeviceConfig_FormClosed(object sender, FormClosedEventArgs e)
+        private async void FrmDeviceConfig_FormClosed(object sender, FormClosedEventArgs e)
         {
-            opcSession?.CloseAsync().GetAwaiter().GetResult();
+            await opcSession?.CloseAsync();
         }
 
 
@@ -915,12 +925,12 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
             if (string.IsNullOrWhiteSpace(lineConfig.ConnectionOptions.ServerUrl))
                 ScadaUiUtils.ShowError(DriverPhrases.ServerUrlRequired);
             else if (await ConnectToOpcServerAsync())
-                BrowseServerNode(null);
+                await BrowseServerNodeAsync(null);
         }
 
-        private void btnDisconnect_Click(object sender, EventArgs e)
+        private async void btnDisconnect_Click(object sender, EventArgs e)
         {
-            DisconnectFromOpcServer();
+            await DisconnectFromOpcServerAsync();
         }
 
         private void btnViewAttrs_Click(object sender, EventArgs e)
@@ -935,16 +945,16 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
             SetDeviceButtonsEnabled();
         }
 
-        private void tvServer_BeforeExpand(object sender, TreeViewCancelEventArgs e)
+        private async void tvServer_BeforeExpand(object sender, TreeViewCancelEventArgs e)
         {
-            BrowseServerNode(e.Node);
+            await BrowseServerNodeAsync(e.Node);
         }
 
-        private void tvServer_KeyDown(object sender, KeyEventArgs e)
+        private async void tvServer_KeyDown(object sender, KeyEventArgs e)
         {
             TreeNode selectedNode = tvServer.SelectedNode;
 
-            if (e.KeyCode == Keys.Enter && AddItem(selectedNode))
+            if (e.KeyCode == Keys.Enter && await AddItemAsync(selectedNode))
             {
                 // go to the next node
                 if (selectedNode.NextNode != null)
@@ -961,20 +971,20 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                 tvServer.SelectedNode = e.Node;
         }
 
-        private void tvServer_NodeMouseDoubleClick(object sender, TreeNodeMouseClickEventArgs e)
+        private async void tvServer_NodeMouseDoubleClick(object sender, TreeNodeMouseClickEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
-                AddItem(tvServer.SelectedNode);
+                await AddItemAsync(tvServer.SelectedNode);
         }
 
 
-        private void miAddAllItems_Click(object sender, EventArgs e)
+        private async void miAddAllItems_Click(object sender, EventArgs e)
         {
             // add all child items to subscription
             TreeNode selectedNode = tvServer.SelectedNode;
 
             if (selectedNode?.Tag is ServerNodeTag serverNodeTag &&
-                (serverNodeTag.IsFilled || BrowseServerNode(selectedNode)))
+                (serverNodeTag.IsFilled || await BrowseServerNodeAsync(selectedNode)))
             {
                 List<ServerNodeTag> childTags = [];
 
@@ -985,7 +995,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                 }
 
                 if (childTags.Count > 0)
-                    AddItemsToSubscription(childTags);
+                    await AddItemsToSubscriptionAsync(childTags);
                 else
                     ScadaUiUtils.ShowWarning(DriverPhrases.NoItemsToAdd);
             }
@@ -1004,21 +1014,21 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
             }
         }
 
-        private void miAddItemToSubscription_Click(object sender, EventArgs e)
+        private async void miAddItemToSubscription_Click(object sender, EventArgs e)
         {
             if (tvServer.SelectedNode?.Tag is ServerNodeTag serverNodeTag &&
                 serverNodeTag.ClassIs(NodeClass.Variable))
             {
-                AddItemsToSubscription([serverNodeTag]);
+                await AddItemsToSubscriptionAsync([serverNodeTag]);
             }
         }
 
-        private void miAddWriteItemCommand_Click(object sender, EventArgs e)
+        private async void miAddWriteItemCommand_Click(object sender, EventArgs e)
         {
             if (tvServer.SelectedNode?.Tag is ServerNodeTag serverNodeTag &&
                 serverNodeTag.ClassIs(NodeClass.Variable))
             {
-                AddWriteItemCommand(serverNodeTag);
+                await AddWriteItemCommandAsync(serverNodeTag);
             }
         }
 
@@ -1052,9 +1062,9 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
             DeviceConfigModified = true;
         }
 
-        private void btnAddItem_Click(object sender, EventArgs e)
+        private async void btnAddItem_Click(object sender, EventArgs e)
         {
-            AddItem(tvServer.SelectedNode);
+            await AddItemAsync(tvServer.SelectedNode);
         }
 
         private void btnMoveUpItem_Click(object sender, EventArgs e)
