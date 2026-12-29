@@ -99,15 +99,25 @@
     },
     {
       "provider": "unpkg",
-      "library": "pdfmake@0.2.23",
+      "library": "pdfmake@0.3.16",
       "destination": "wwwroot/lib/pdfmake/",
       "files": [
         "LICENSE",
-        "build/pdfmake.js",
-        "build/pdfmake.js.map",
-        "build/pdfmake.min.js",
+        "build/vfs_fonts.js",
         "build/pdfmake.min.js.map",
-        "build/vfs_fonts.js"
+        "build/pdfmake.min.js",
+        "build/pdfmake.js.map",
+        "build/pdfmake.js",
+        "build/fonts/Roboto/Roboto-Italic.ttf",
+        "build/fonts/Roboto/Roboto-Medium.ttf",
+        "build/fonts/Roboto/Roboto-MediumItalic.ttf",
+        "build/fonts/Roboto/Roboto-Regular.ttf",
+        "build/fonts/Roboto.js",
+        "build/standard-fonts/Courier.js",
+        "build/standard-fonts/Helvetica.js",
+        "build/standard-fonts/Symbol.js",
+        "build/standard-fonts/Times.js",
+        "build/standard-fonts/ZapfDingbats.js"
       ]
     }
   ]
