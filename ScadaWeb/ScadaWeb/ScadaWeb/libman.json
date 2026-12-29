@@ -58,6 +58,11 @@
       ]
     },
     {
+      "provider": "cdnjs",
+      "library": "FileSaver.js@2.0.5",
+      "destination": "wwwroot/lib/filesaverjs"
+    },
+    {
       "provider": "unpkg",
       "library": "jquery@4.1.0",
       "destination": "wwwroot/lib/jquery/",
@@ -83,6 +88,17 @@
     },
     {
       "provider": "unpkg",
+      "library": "hammerjs@2.0.10",
+      "destination": "wwwroot/lib/hammerjs/",
+      "files": [
+        "hammer.js",
+        "hammer.min.js",
+        "hammer.min.js.map",
+        "LICENSE.md"
+      ]
+    },
+    {
+      "provider": "unpkg",
       "library": "pdfmake@0.2.23",
       "destination": "wwwroot/lib/pdfmake/",
       "files": [
@@ -93,21 +109,6 @@
         "build/pdfmake.min.js.map",
         "build/vfs_fonts.js"
       ]
-    },
-    {
-      "provider": "unpkg",
-      "library": "hammerjs@2.0.10",
-      "destination": "wwwroot/lib/hammerjs/",
-      "files": [
-        "hammer.min.js",
-        "hammer.js",
-        "hammer.min.js.map"
-      ]
-    },
-    {
-      "provider": "cdnjs",
-      "library": "FileSaver.js@2.0.5",
-      "destination": "wwwroot/lib/filesaverjs"
     }
   ]
 }
