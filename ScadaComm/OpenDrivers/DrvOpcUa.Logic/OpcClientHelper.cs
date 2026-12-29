@@ -90,7 +90,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
                     log.WriteAction(Locale.IsRussian ?
                         "Переподключение к OPC-серверу" :
                         "Reconnecting to OPC server");
-                    reconnectHandler = new SessionReconnectHandler();
+                    reconnectHandler = new SessionReconnectHandler(null);
                     reconnectHandler.BeginReconnect(session, ReconnectPeriod, OpcSession_ReconnectComplete);
                 }
             }
@@ -145,7 +145,8 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
         {
             try
             {
-                OpcSession.RemoveSubscriptions(OpcSession.Subscriptions.ToArray());
+                OpcSession.RemoveSubscriptionsAsync(OpcSession.Subscriptions.ToArray())
+                    .GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {
@@ -216,7 +217,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
                     "Connect to {0}",
                     connectionOptions.ServerUrl);
 
-                ConnectAsync().Wait();
+                ConnectAsync().GetAwaiter().GetResult();
                 OpcSession.KeepAlive += OpcSession_KeepAlive;
                 OpcSession.Notification += OpcSession_Notification;
                 lastNotifDT = DateTime.UtcNow;
@@ -247,7 +248,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
                         log.WriteAction(Locale.IsRussian ?
                             "Отключение от OPC-сервера" :
                             "Disconnect from OPC server");
-                        OpcSession.Close();
+                        OpcSession.CloseAsync().GetAwaiter().GetResult();
                     }
 
                     reconnectHandler?.Dispose();
@@ -339,7 +340,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.Logic
 
                     subscriptionTag.Subscription = subscription;
                     OpcSession.AddSubscription(subscription);
-                    subscription.Create();
+                    subscription.CreateAsync().GetAwaiter().GetResult();
                 }
 
                 return true;

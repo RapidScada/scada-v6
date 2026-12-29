@@ -8,7 +8,6 @@ using Scada.Comm.Drivers.DrvModbus.Protocol;
 using Scada.Comm.Lang;
 using Scada.Data.Models;
 using Scada.Lang;
-using System.Collections.Generic;
 
 namespace Scada.Comm.Drivers.DrvModbus.Logic
 {
@@ -163,10 +162,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Logic
         /// </summary>
         protected virtual TemplateDict GetTemplateDict()
         {
-            TemplateDict templateDict = LineContext.SharedData.ContainsKey(TemplateDictKey) ?
-                LineContext.SharedData[TemplateDictKey] as TemplateDict : null;
-
-            if (templateDict == null)
+            if (!LineContext.SharedData.TryGetValueOfType(TemplateDictKey, out TemplateDict templateDict))
             {
                 templateDict = new TemplateDict();
                 LineContext.SharedData.Add(TemplateDictKey, templateDict);
@@ -243,8 +239,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Logic
                 Connection.NewLine = ModbusUtils.CRLF;
 
             // update connection reference
-            if (modbusPoll != null)
-                modbusPoll.Connection = Connection;
+            modbusPoll?.Connection = Connection;
         }
 
         /// <summary>
@@ -267,7 +262,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Logic
                 bool groupActive = elemGroupConfig.Active;
                 bool groupCommands = groupActive && elemGroupConfig.ReadOnlyEnabled;
                 ElemGroup elemGroup = null;
-                TagGroup tagGroup = new TagGroup(elemGroupConfig.Name) { Hidden = !groupActive };
+                TagGroup tagGroup = new(elemGroupConfig.Name) { Hidden = !groupActive };
                 int elemAddrOffset = 0;
 
                 if (groupActive)

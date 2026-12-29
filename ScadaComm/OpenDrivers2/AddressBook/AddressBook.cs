@@ -2,10 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using Scada.Config;
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.IO;
 using System.Xml;
 
 namespace Scada.AB
@@ -64,7 +61,7 @@ namespace Scada.AB
         protected override void SetToDefault()
         {
             allContacts = null;
-            ContactGroups = new List<ContactGroup>();
+            ContactGroups = [];
         }
 
         /// <summary>
@@ -72,19 +69,19 @@ namespace Scada.AB
         /// </summary>
         protected override void Load(TextReader reader)
         {
-            XmlDocument xmlDoc = new XmlDocument();
+            XmlDocument xmlDoc = new();
             xmlDoc.Load(reader);
 
             foreach (XmlElement contactGroupElem in xmlDoc.DocumentElement.SelectNodes("ContactGroup"))
             {
-                ContactGroup contactGroup = new ContactGroup(contactGroupElem.GetAttribute("name"))
+                ContactGroup contactGroup = new(contactGroupElem.GetAttribute("name"))
                 {
                     Parent = this
                 };
 
                 foreach (XmlElement contactElem in contactGroupElem.SelectNodes("Contact"))
                 {
-                    Contact contact = new Contact(contactElem.GetAttribute("name"))
+                    Contact contact = new(contactElem.GetAttribute("name"))
                     {
                         Parent = contactGroup
                     };
@@ -117,7 +114,7 @@ namespace Scada.AB
         /// </summary>
         protected override void Save(TextWriter writer)
         {
-            XmlDocument xmlDoc = new XmlDocument();
+            XmlDocument xmlDoc = new();
             XmlDeclaration xmlDecl = xmlDoc.CreateXmlDeclaration("1.0", "utf-8", null);
             xmlDoc.AppendChild(xmlDecl);
 
@@ -174,7 +171,7 @@ namespace Scada.AB
         /// </summary>
         public void FillAllContacts()
         {
-            allContacts = new List<Contact>();
+            allContacts = [];
 
             foreach (ContactGroup contactGroup in ContactGroups)
             {

@@ -7,9 +7,6 @@ using Scada.Comm.Devices;
 using Scada.Comm.Lang;
 using Scada.Data.Models;
 using Scada.Lang;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Net;
 using System.Net.Mail;
 
@@ -92,8 +89,8 @@ namespace Scada.Comm.Drivers.DrvEmail.Logic
             if (sepIdx1 >= 0 && sepIdx2 >= 0)
             {
                 // get addresses
-                string recipient = cmdDataStr.Substring(0, sepIdx1);
-                List<string> addresses = new List<string>();
+                string recipient = cmdDataStr[..sepIdx1];
+                List<string> addresses = [];
 
                 if (addressBook == null)
                 {
@@ -135,9 +132,9 @@ namespace Scada.Comm.Drivers.DrvEmail.Logic
                     if (sepIdx2 < sepIdx3)
                     {
                         text = cmdDataStr.Substring(sepIdx2 + 1, sepIdx3 - sepIdx2 - 1);
-                        List<string> fileNameList = new List<string>();
+                        List<string> fileNameList = [];
 
-                        foreach (string s in cmdDataStr.Substring(sepIdx3 + 1).Split(FileSep))
+                        foreach (string s in cmdDataStr[(sepIdx3 + 1)..].Split(FileSep))
                         {
                             string fileName = s.Trim();
 
@@ -150,8 +147,7 @@ namespace Scada.Comm.Drivers.DrvEmail.Logic
                     }
                 }
 
-                if (text == null)
-                    text = cmdDataStr.Substring(sepIdx2 + 1);
+                text ??= cmdDataStr[(sepIdx2 + 1)..];
 
                 // create message
                 message = CreateMessage(addresses, subject, text, fileNames);
@@ -169,7 +165,7 @@ namespace Scada.Comm.Drivers.DrvEmail.Logic
         /// </summary>
         private MailMessage CreateMessage(List<string> addresses, string subject, string text, string[] fileNames)
         {
-            MailMessage message = new MailMessage();
+            MailMessage message = new();
 
             try
             {
@@ -286,7 +282,7 @@ namespace Scada.Comm.Drivers.DrvEmail.Logic
         /// </summary>
         public override void InitDeviceTags()
         {
-            TagGroup tagGroup = new TagGroup();
+            TagGroup tagGroup = new();
             tagGroup.AddTag(TagCode.Mail, TagName.Mail).Format = TagFormat.IntNumber;
             tagGroup.AddTag(TagCode.MailAttach, TagName.MailAttach).Format = TagFormat.IntNumber;
             DeviceTags.AddGroup(tagGroup);

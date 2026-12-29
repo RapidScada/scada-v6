@@ -2,6 +2,7 @@
 @import '../_mixins';
 @import '../components/_modal';
 @import '../components/_notif-panel';
+@import '../components/_table-form';
 @import '../components/_tree-view';
 
 body {
@@ -108,7 +109,6 @@ body {
     display: inline-block;
     top: 1px;
     margin-left: 10px;
-    font-family: $title-font-family;
     font-size: $title-font-size;
     white-space: nowrap;
 }

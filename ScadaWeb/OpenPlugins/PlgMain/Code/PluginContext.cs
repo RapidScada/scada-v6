@@ -1,7 +1,6 @@
 ﻿// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
-using Scada.Config;
 using Scada.Web.Config;
 
 namespace Scada.Web.Plugins.PlgMain.Code
@@ -17,7 +16,7 @@ namespace Scada.Web.Plugins.PlgMain.Code
         /// </summary>
         public PluginContext()
         {
-            Options = new PluginOptions(new OptionList());
+            Options = new PluginOptions([]);
         }
 
 

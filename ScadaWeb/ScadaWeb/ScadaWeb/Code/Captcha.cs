@@ -111,32 +111,36 @@ namespace Scada.Web.Code
             {
                 Color = options.Color,
                 IsAntialias = true,
-                Style = SKPaintStyle.Fill,
-                TextAlign = SKTextAlign.Left,
-                TextSize = options.TextSize,
+                Style = SKPaintStyle.Fill
             };
 
-            if (!string.IsNullOrEmpty(options.FontFamily))
-                paint.Typeface = SKTypeface.FromFamilyName(options.FontFamily);
+            // create typeface and font
+            using SKTypeface typeface = string.IsNullOrEmpty(options.FontFamily)
+                ? SKTypeface.Default
+                : SKTypeface.FromFamilyName(options.FontFamily) ?? SKTypeface.Default;
+
+            using SKFont font = new(typeface, options.TextSize)
+            {
+                Edging = SKFontEdging.Antialias
+            };
 
             // draw image
             SKCanvas canvas = surface.Canvas;
             canvas.Clear(SKColors.Transparent);
 
-            SKRect textBounds = new();
-            paint.MeasureText(text, ref textBounds);
+            font.MeasureText(text, out SKRect textBounds);
             float symbolX = 0;
             float symbolY = imageInfo.Rect.MidY - textBounds.MidY;
 
             for (int i = 0, len = text.Length; i < len; i++)
             {
                 string symbol = text[i].ToString();
-                float symbolWidth = paint.MeasureText(symbol);
+                float symbolWidth = font.MeasureText(symbol);
                 float angle = NextRandom(-options.MaxRotationAngle, options.MaxRotationAngle);
 
                 canvas.ResetMatrix();
                 canvas.RotateDegrees(angle, symbolX + symbolWidth / 2, options.ImageHeight / 2);
-                canvas.DrawText(symbol, symbolX, symbolY, paint);
+                canvas.DrawText(symbol, symbolX, symbolY, SKTextAlign.Left, font, paint);
                 symbolX += symbolWidth * options.SpacingFactor;
             }
 

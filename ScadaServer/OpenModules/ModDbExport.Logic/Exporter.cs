@@ -300,7 +300,7 @@ namespace Scada.Server.Modules.ModDbExport.Logic
 
                 if (curDataExportOptions.Trigger == ExportTrigger.OnReceive)
                 {
-                    cnlNumFilter = cnlNumRange == null ? null : new HashSet<int>(cnlNumRange);
+                    cnlNumFilter = cnlNumRange?.ToHashSet();
 
                     if (curDataExportOptions.IncludeCalculated)
                     {

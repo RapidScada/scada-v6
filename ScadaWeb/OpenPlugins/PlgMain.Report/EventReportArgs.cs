@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
+using Scada.Data.Const;
 using Scada.Data.Models;
 using Scada.Report;
 
@@ -23,7 +24,10 @@ namespace Scada.Web.Plugins.PlgMain.Report
             EventDepth = 0;
             View = null;
             ObjNums = null;
-            Severities = null;
+            CnlStat = null;
+            MinSeverity = null;
+            MaxSeverity = null;
+            Ack = null;
         }
 
         /// <summary>
@@ -44,10 +48,21 @@ namespace Scada.Web.Plugins.PlgMain.Report
             EventCount = CustomArgs.GetValueAsInt("EventCount");
             EventDepth = CustomArgs.GetValueAsInt("EventDepth");
             View = null;
+
             string objNumsStr = CustomArgs.GetValueAsString("ObjNums");
-            string severitiesStr = CustomArgs.GetValueAsString("Severities");
             ObjNums = string.IsNullOrEmpty(objNumsStr) ? null : ScadaUtils.ParseRange(objNumsStr, true, true);
-            Severities = string.IsNullOrEmpty(severitiesStr) ? null : ScadaUtils.ParseRange(severitiesStr, true, true);
+            CnlStat = CustomArgs.GetValueAsIntOrNull("CnlStat");
+            MinSeverity = CustomArgs.GetValueAsIntOrNull("MinSeverity");
+            MaxSeverity = CustomArgs.GetValueAsIntOrNull("MaxSeverity");
+            CnlStat = CustomArgs.GetValueAsIntOrNull("CnlStat");
+            Ack = CustomArgs.GetValueAsBoolOrNull("Ack");
+
+            // normalize severity
+            if (SeveritySpecified)
+            {
+                MinSeverity ??= Severity.Min;
+                MaxSeverity ??= Severity.Max;
+            }
         }
 
 
@@ -83,18 +98,28 @@ namespace Scada.Web.Plugins.PlgMain.Report
         public IList<int> ObjNums { get; init; }
 
         /// <summary>
-        /// Gets a value indicating whether to filter events by object.
+        /// Gets the current channel status.
         /// </summary>
-        public bool FilterByObj => ObjNums != null;
+        public int? CnlStat { get; init; }
 
         /// <summary>
-        /// Gets the severities to filter events.
+        /// Gets the minimum severity.
         /// </summary>
-        public IList<int> Severities { get; init; }
+        public int? MinSeverity { get; init; }
 
         /// <summary>
-        /// Gets a value indicating whether to filter events by severity.
+        /// Gets the maximum severity.
         /// </summary>
-        public bool FilterBySeverity => Severities != null;
+        public int? MaxSeverity { get; init; }
+
+        /// <summary>
+        /// Gets a value indicating whether the severity filter is specified.
+        /// </summary>
+        public bool SeveritySpecified => MinSeverity.HasValue || MaxSeverity.HasValue;
+
+        /// <summary>
+        /// Gets a value indicating the acknowledgment requirement.
+        /// </summary>
+        public bool? Ack { get; init; }
     }
 }

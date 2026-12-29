@@ -5,10 +5,7 @@ using Scada.Comm.Channels;
 using Scada.Comm.Config;
 using Scada.Comm.Devices;
 using Scada.Lang;
-using System;
-using System.Collections.Generic;
 using System.Net.Sockets;
-using System.Threading;
 
 namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
 {
@@ -84,7 +81,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
         /// </summary>
         protected void ListenIndividualConn()
         {
-            IncomingRequestArgs requestArgs = new IncomingRequestArgs();
+            IncomingRequestArgs requestArgs = new();
             byte[] buffer = new byte[InBufferLenght];
 
             while (!terminated)
@@ -120,7 +117,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
         /// </summary>
         protected void ListenSharedConn()
         {
-            IncomingRequestArgs requestArgs = new IncomingRequestArgs();
+            IncomingRequestArgs requestArgs = new();
             byte[] buffer = new byte[InBufferLenght];
 
             while (!terminated)
@@ -158,13 +155,13 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
 
             if (options.ConnectionMode == ConnectionMode.Individual)
             {
-                indivConnList = new List<TcpConnection>();
-                DeviceDictionary deviceDict = new DeviceDictionary();
+                indivConnList = [];
+                DeviceDictionary deviceDict = new();
                 deviceDict.AddRange(LineContext.SelectDevices());
 
                 foreach (DeviceDictionary.DeviceGroup deviceGroup in deviceDict.SelectDeviceGroups())
                 {
-                    TcpConnection conn = new TcpConnection(Log, new TcpClient())
+                    TcpConnection conn = new(Log, new TcpClient())
                     {
                         ReconnectAfter = options.ReconnectAfter
                     };

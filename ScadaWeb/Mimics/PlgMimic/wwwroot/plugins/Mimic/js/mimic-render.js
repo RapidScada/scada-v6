@@ -495,8 +495,9 @@ rs.mimic.ComponentRenderer = class extends rs.mimic.Renderer {
         const ActionType = rs.mimic.ActionType;
         const ActionScriptArgs = rs.mimic.ActionScriptArgs;
         const LinkTarget = rs.mimic.LinkTarget;
-        let props = component.properties;
-        let action = props.clickAction;
+        let inCnlNum = component.bindings.inCnlNum;
+        let outCnlNum = component.bindings.outCnlNum;
+        let action = component.properties.clickAction;
 
         if (!renderContext.viewHub) {
             console.error("View hub is undefined.");
@@ -510,24 +511,24 @@ rs.mimic.ComponentRenderer = class extends rs.mimic.Renderer {
 
         switch (action.actionType) {
             case ActionType.DRAW_CHART:
-                if (props.inCnlNum > 0) {
-                    renderContext.viewHub.features.chart.show(props.inCnlNum, null, action.chartArgs);
+                if (inCnlNum > 0) {
+                    renderContext.viewHub.features.chart.show(inCnlNum, null, action.chartArgs);
                 } else {
                     console.warn("Input channel not specified.");
                 }
                 break;
 
             case ActionType.SEND_COMMAND:
-                if (props.outCnlNum > 0) {
+                if (outCnlNum > 0) {
                     if (action.commandArgs.showDialog) {
-                        renderContext.viewHub.features.command.show(props.outCnlNum);
+                        renderContext.viewHub.features.command.show(outCnlNum);
                     } else {
                         this._showWait(componentElem);
                         let cmdVal = this._getCommandValue(component, action.commandArgs.cmdVal);
 
                         if (Number.isFinite(cmdVal)) {
-                            console.log(`Send command ${cmdVal} to channel ${props.outCnlNum}`);
-                            renderContext.mainApi.sendCommand(props.outCnlNum, cmdVal, false, null);
+                            console.log(`Send command ${cmdVal} to channel ${outCnlNum}`);
+                            renderContext.mainApi.sendCommand(outCnlNum, cmdVal, false, null);
                         } else {
                             console.warn("Command cancelled.");
                         }

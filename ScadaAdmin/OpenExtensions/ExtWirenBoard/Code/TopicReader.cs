@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using MQTTnet;
-using MQTTnet.Client;
 using Scada.Admin.Extensions.ExtWirenBoard.Code.Models;
 using Scada.Comm.Drivers.DrvMqtt;
 using Scada.Forms;
@@ -72,8 +71,8 @@ namespace Scada.Admin.Extensions.ExtWirenBoard.Code
 
             try
             {
-                MqttFactory mqttFactory = new();
-                mqttClient = mqttFactory.CreateMqttClient();
+                MqttClientFactory mqttClientFactory = new();
+                mqttClient = mqttClientFactory.CreateMqttClient();
                 mqttClient.ApplicationMessageReceivedAsync +=
                     async e => await Task.Run(() => MqttClient_ApplicationMessageReceived(e));
 
@@ -95,7 +94,7 @@ namespace Scada.Admin.Extensions.ExtWirenBoard.Code
                     logHelper.WriteMessage(string.Format(Locale.IsRussian ?
                         "Подписка на {0}" :
                         "Subscribe to {0}", MainTopic));
-                    MqttClientSubscribeOptions subscribeOptions = mqttFactory.CreateSubscribeOptionsBuilder()
+                    MqttClientSubscribeOptions subscribeOptions = mqttClientFactory.CreateSubscribeOptionsBuilder()
                         .WithTopicFilter(f => f.WithTopic(MainTopic)).Build();
                     mqttClient.SubscribeAsync(subscribeOptions, tokenSource.Token).Wait();
 

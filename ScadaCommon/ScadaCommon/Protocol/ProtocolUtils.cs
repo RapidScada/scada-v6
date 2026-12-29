@@ -20,7 +20,7 @@
  * 
  * Author   : Mikhail Shiryaev
  * Created  : 2020
- * Modified : 2021
+ * Modified : 2026
  */
 
 using Scada.Lang;
@@ -130,7 +130,7 @@ namespace Scada.Protocol
         public static void ClearNetStream(NetworkStream netStream, byte[] buffer)
         {
             if (netStream.DataAvailable)
-                netStream.Read(buffer, 0, buffer.Length);
+                _ = netStream.Read(buffer, 0, buffer.Length);
         }
 
         /// <summary>

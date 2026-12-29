@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <RootNamespace>Scada.Web.Plugins.PlgMimBasicComp.View</RootNamespace>
@@ -13,15 +13,11 @@
     <AssemblyVersion>6.0.1.1</AssemblyVersion>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Reference Include="ScadaCommon">
-      <HintPath>..\..\..\ScadaCommon\ScadaCommon\bin\Release\netstandard2.0\ScadaCommon.dll</HintPath>
-    </Reference>
-    <Reference Include="ScadaWebCommon.Subset">
-      <HintPath>..\..\ScadaWeb\ScadaWebCommon.Subset\bin\Release\net8.0\ScadaWebCommon.Subset.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
   <Import Project="..\PlgMimBasicComp.Shared\PlgMimBasicComp.Shared.projitems" Label="Shared" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\ScadaCommon\ScadaCommon\ScadaCommon.csproj" />
+    <ProjectReference Include="..\..\ScadaWeb\ScadaWebCommon.Subset\ScadaWebCommon.Subset.csproj" />
+  </ItemGroup>
 
 </Project>

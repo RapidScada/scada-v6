@@ -2,9 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using Scada.Config;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Xml;
 
 namespace Scada.Comm.Drivers.DrvModbus.Config
@@ -42,8 +39,8 @@ namespace Scada.Comm.Drivers.DrvModbus.Config
         protected override void SetToDefault()
         {
             Options = new DeviceTemplateOptions();
-            ElemGroups = new List<ElemGroupConfig>();
-            Cmds = new List<CmdConfig>();
+            ElemGroups = [];
+            Cmds = [];
         }
 
         /// <summary>
@@ -51,7 +48,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Config
         /// </summary>
         protected override void Load(TextReader reader)
         {
-            XmlDocument xmlDoc = new XmlDocument();
+            XmlDocument xmlDoc = new();
             xmlDoc.Load(reader);
             XmlElement rootElem = xmlDoc.DocumentElement;
 
@@ -91,7 +88,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Config
         /// </summary>
         protected override void Save(TextWriter writer)
         {
-            XmlDocument xmlDoc = new XmlDocument();
+            XmlDocument xmlDoc = new();
             XmlDeclaration xmlDecl = xmlDoc.CreateXmlDeclaration("1.0", "utf-8", null);
             xmlDoc.AppendChild(xmlDecl);
 

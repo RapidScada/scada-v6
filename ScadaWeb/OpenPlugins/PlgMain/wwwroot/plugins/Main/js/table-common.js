@@ -1,4 +1,4 @@
-﻿// The variables below are set in *.cshtml
+﻿// Set in *.cshtml
 var archiveBit = -1;
 var pluginOptions = {
     refreshRate: 1000,
@@ -6,16 +6,16 @@ var pluginOptions = {
     eventDepth: 2
 };
 
-var viewHub = ViewHub.getInstance();
-var mainApi = new MainApi({ rootPath: viewHub.appEnv.rootPath });
-var errorTimeoutID = 0;
+const viewHub = ViewHub.getInstance();
+const mainApi = new MainApi({ rootPath: viewHub.appEnv.rootPath });
+let errorTimeoutID = 0;
 
 function showErrorBadge() {
     clearTimeout(errorTimeoutID);
-    $("#spanErrorBadge").removeClass("hidden");
+    $("#spanErrorBadge").prop("hidden", false);
 
-    errorTimeoutID = setTimeout(function () {
-        $("#spanErrorBadge").addClass("hidden");
+    errorTimeoutID = setTimeout(() => {
         errorTimeoutID = 0;
+        $("#spanErrorBadge").prop("hidden", true);
     }, ScadaUtils.ERROR_DISPLAY_DURATION);
 }

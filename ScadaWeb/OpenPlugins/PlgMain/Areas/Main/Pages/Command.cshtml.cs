@@ -20,29 +20,16 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
     /// Represents a page for sending a telecontrol command.
     /// <para>Представляет страницу для отправки команды ТУ.</para>
     /// </summary>
-    public class CommandModel : PageModel
+    public class CommandModel(
+        IWebContext webContext,
+        IUserContext userContext,
+        IAuditLog auditLog,
+        IClientAccessor clientAccessor,
+        PluginContext pluginContext) : PageModel
     {
         public enum InputType { Dec, Hex, Bin, Enum, Date, Str }
 
-        private readonly IWebContext webContext;
-        private readonly IUserContext userContext;
-        private readonly IAuditLog auditLog;
-        private readonly IClientAccessor clientAccessor;
-        private readonly PluginContext pluginContext;
-        private readonly dynamic dict;
-
-
-        public CommandModel(IWebContext webContext, IUserContext userContext, IAuditLog auditLog,
-            IClientAccessor clientAccessor, PluginContext pluginContext)
-        {
-            this.webContext = webContext;
-            this.userContext = userContext;
-            this.auditLog = auditLog;
-            this.clientAccessor = clientAccessor;
-            this.pluginContext = pluginContext;
-            dict = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.Command");
-        }
-
+        public dynamic Dict { get; } = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.Command");
 
         public bool HasError { get; private set; } = false;
         public string Message { get; private set; } = "";
@@ -163,7 +150,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
             catch
             {
                 HasError = true;
-                Message = dict.CmdParseError;
+                Message = Dict.CmdParseError;
                 CmdIsInvalid = true;
             }
 
@@ -179,7 +166,7 @@ namespace Scada.Web.Plugins.PlgMain.Areas.Main.Pages
 
                 if (result.IsSuccessful)
                 {
-                    Message = dict.CommandSent;
+                    Message = Dict.CommandSent;
                     CloseModal = true;
                     Cnl = null; // hide fields
                 }

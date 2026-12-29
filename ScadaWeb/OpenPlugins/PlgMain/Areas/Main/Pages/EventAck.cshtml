@@ -2,7 +2,7 @@
 @model EventAckModel
 @{
     Layout = "_BasicLayout";
-    dynamic dict = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAck");
+    dynamic dict = Model.Dict;
     ViewBag.Title = dict.PageTitle;
     ViewBag.BodyCssClass = "modal-page";
 }
@@ -20,11 +20,7 @@
     </script>
 }
 
-@if (!string.IsNullOrEmpty(Model.Message))
-{
-    var alertClass = Model.HasError ? "alert-danger" : "alert-success";
-    <div class="alert @alertClass">@Model.Message</div>
-}
+<partial name="_FormMessages" model="Model.Messages" />
 
 @if (Model.Event != null && Model.EventF != null)
 {
@@ -45,11 +41,6 @@
     var ackBadge = new HtmlString(Model.Event.Ack
         ? "<span class='badge bg-primary'>" + dict.AckYes +"</span>"
         : "<span class='badge bg-secondary'>" + dict.AckNo +"</span>");
-
-    if (Model.AckAllowed)
-    {
-        <div class="alert alert-primary">@dict.AckTip</div>
-    }
 
     <table id="tblEvent" class="table-main" data-color="@Model.EventF.GetMainColor()">
         <tr>

@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using MQTTnet;
-using MQTTnet.Client;
 using MQTTnet.Packets;
 using Scada.Comm.Channels;
 using Scada.Comm.Config;

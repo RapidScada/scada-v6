@@ -1,7 +1,6 @@
 ﻿// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
-using System;
 using System.Text;
 
 namespace Scada.Comm.Drivers.DrvModbus.Protocol
@@ -141,7 +140,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
                     Buffer.BlockCopy(ReqPDU, 0, aduBuf, 1, ReqPDU.Length);
                     aduBuf[pduLen + 1] = ModbusUtils.LRC(aduBuf, 0, pduLen + 1);
 
-                    StringBuilder sbADU = new StringBuilder();
+                    StringBuilder sbADU = new();
                     foreach (byte b in aduBuf)
                     {
                         sbADU.Append(b.ToString("X2"));

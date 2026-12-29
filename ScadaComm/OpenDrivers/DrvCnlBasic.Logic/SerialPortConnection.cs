@@ -5,12 +5,9 @@ using Scada.Comm.Channels;
 using Scada.Comm.Lang;
 using Scada.Lang;
 using Scada.Log;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO.Ports;
 using System.Text;
-using System.Threading;
 
 namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
 {
@@ -74,8 +71,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
             }
             set
             {
-                if (SerialPort != null)
-                    SerialPort.NewLine = value;
+                SerialPort?.NewLine = value;
             }
         }
 
@@ -90,8 +86,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
             }
             set
             {
-                if (SerialPort != null)
-                    SerialPort.Encoding = value;
+                SerialPort?.Encoding = value;
             }
         }
 
@@ -245,7 +240,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
         {
             try
             {
-                List<string> lines = new List<string>();
+                List<string> lines = [];
                 stopReceived = false;
                 SerialPort.ReadTimeout = timeout;
                 Stopwatch stopwatch = Stopwatch.StartNew();

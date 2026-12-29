@@ -18,24 +18,11 @@ namespace Scada.Web.Plugins.PlgMain.Controllers
     [ApiController]
     [AllowAnonymous]
     [Route("Api/Auth/[action]")]
-    public class AuthApiController : ControllerBase
+    public class AuthApiController(
+        IWebContext webContext,
+        ILoginService loginService,
+        PluginContext pluginContext) : ControllerBase
     {
-        private readonly IWebContext webContext;
-        private readonly ILoginService loginService;
-        private readonly PluginContext pluginContext;
-
-
-        /// <summary>
-        /// Initializes a new instance of the class.
-        /// </summary>
-        public AuthApiController(IWebContext webContext, ILoginService loginService, PluginContext pluginContext)
-        {
-            this.webContext = webContext;
-            this.loginService = loginService;
-            this.pluginContext = pluginContext;
-        }
-
-
         /// <summary>
         /// Validates the username and password, and logs in.
         /// </summary>

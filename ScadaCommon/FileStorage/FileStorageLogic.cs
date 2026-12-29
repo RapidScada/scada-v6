@@ -3,9 +3,6 @@
 
 using Scada.Data.Adapters;
 using Scada.Data.Tables;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Text;
 
 namespace Scada.Storages.FileStorage
@@ -40,21 +37,13 @@ namespace Scada.Storages.FileStorage
         private string GetFileName(DataCategory category, string path)
         {
             path = ScadaUtils.NormalPathSeparators(path);
-
-            switch (category)
+            return category switch
             {
-                case DataCategory.Config:
-                    return Path.Combine(StorageContext.AppDirs.ConfigDir, path);
-
-                case DataCategory.Storage:
-                    return Path.Combine(StorageContext.AppDirs.StorageDir, path);
-
-                case DataCategory.View:
-                    return Path.Combine(viewDir, path);
-
-                default:
-                    throw new ScadaException("Data category not supported.");
-            }
+                DataCategory.Config => Path.Combine(StorageContext.AppDirs.ConfigDir, path),
+                DataCategory.Storage => Path.Combine(StorageContext.AppDirs.StorageDir, path),
+                DataCategory.View => Path.Combine(viewDir, path),
+                _ => throw new ScadaException("Data category not supported."),
+            };
         }
 
         /// <summary>
@@ -88,7 +77,7 @@ namespace Scada.Storages.FileStorage
         /// </summary>
         public override void ReadBaseTable(IBaseTable baseTable)
         {
-            BaseTableAdapter adapter = new BaseTableAdapter
+            BaseTableAdapter adapter = new()
             {
                 FileName = Path.Combine(baseDir, baseTable.FileNameDat)
             };
@@ -138,7 +127,7 @@ namespace Scada.Storages.FileStorage
         /// </summary>
         public override ShortFileInfo GetFileInfo(DataCategory category, string path)
         {
-            FileInfo fileInfo = new FileInfo(GetFileName(category, path));
+            FileInfo fileInfo = new(GetFileName(category, path));
             return fileInfo.Exists
                 ? new ShortFileInfo
                 {
@@ -157,7 +146,7 @@ namespace Scada.Storages.FileStorage
             string directory = GetFileName(category, path);
             return Directory.Exists(directory)
                 ? Directory.GetFiles(directory, searchPattern, SearchOption.AllDirectories)
-                : Array.Empty<string>();
+                : [];
         }
     }
 }

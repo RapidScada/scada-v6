@@ -7,7 +7,7 @@ namespace Scada.Web.Plugins.PlgMain.Code
     /// Represents an event window specification.
     /// <para>Представляет спецификацию окна событий.</para>
     /// </summary>
-    public class EventWindowSpec : DataWindowSpec
+    internal class EventWindowSpec : DataWindowSpec
     {
         /// <summary>
         /// Gets the window title.

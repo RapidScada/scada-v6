@@ -29,7 +29,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
 
         #region Tables for calculating CRC-16
         /* Table of CRC values for high–order byte */
-        private static readonly byte[] CRCHiTable = new byte[] {
+        private static readonly byte[] CRCHiTable = [
             0x00, 0xC1, 0x81, 0x40, 0x01, 0xC0, 0x80, 0x41, 0x01, 0xC0, 0x80, 0x41, 0x00, 0xC1, 0x81,
             0x40, 0x01, 0xC0, 0x80, 0x41, 0x00, 0xC1, 0x81, 0x40, 0x00, 0xC1, 0x81, 0x40, 0x01, 0xC0,
             0x80, 0x41, 0x01, 0xC0, 0x80, 0x41, 0x00, 0xC1, 0x81, 0x40, 0x00, 0xC1, 0x81, 0x40, 0x01,
@@ -48,10 +48,10 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
             0xC0, 0x80, 0x41, 0x00, 0xC1, 0x81, 0x40, 0x00, 0xC1, 0x81, 0x40, 0x01, 0xC0, 0x80, 0x41,
             0x00, 0xC1, 0x81, 0x40, 0x01, 0xC0, 0x80, 0x41, 0x01, 0xC0, 0x80, 0x41, 0x00, 0xC1, 0x81,
             0x40
-        };
+        ];
 
         /* Table of CRC values for low–order byte */
-        private static readonly byte[] CRCLoTable = new byte[] {
+        private static readonly byte[] CRCLoTable = [
             0x00, 0xC0, 0xC1, 0x01, 0xC3, 0x03, 0x02, 0xC2, 0xC6, 0x06, 0x07, 0xC7, 0x05, 0xC5, 0xC4,
             0x04, 0xCC, 0x0C, 0x0D, 0xCD, 0x0F, 0xCF, 0xCE, 0x0E, 0x0A, 0xCA, 0xCB, 0x0B, 0xC9, 0x09,
             0x08, 0xC8, 0xD8, 0x18, 0x19, 0xD9, 0x1B, 0xDB, 0xDA, 0x1A, 0x1E, 0xDE, 0xDF, 0x1F, 0xDD,
@@ -70,7 +70,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
             0x48, 0x49, 0x89, 0x4B, 0x8B, 0x8A, 0x4A, 0x4E, 0x8E, 0x8F, 0x4F, 0x8D, 0x4D, 0x4C, 0x8C,
             0x44, 0x84, 0x85, 0x45, 0x87, 0x47, 0x46, 0x86, 0x82, 0x42, 0x43, 0x83, 0x41, 0x81, 0x80,
             0x40
-        };
+        ];
         #endregion
 
 
@@ -111,19 +111,14 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
         /// </summary>
         public static string GetDataBlockName(DataBlock dataBlock)
         {
-            switch (dataBlock)
+            return dataBlock switch
             {
-                case DataBlock.DiscreteInputs:
-                    return "Discrete Inputs";
-                case DataBlock.Coils:
-                    return "Coils";
-                case DataBlock.InputRegisters:
-                    return "Input Registers";
-                case DataBlock.HoldingRegisters:
-                    return "Holding Registers";
-                default: // DataBlock.Custom
-                    return "Custom";
-            }
+                DataBlock.DiscreteInputs => "Discrete Inputs",
+                DataBlock.Coils => "Coils",
+                DataBlock.InputRegisters => "Input Registers",
+                DataBlock.HoldingRegisters => "Holding Registers",
+                _ => "Custom" // DataBlock.Custom
+            };
         }
 
         /// <summary>
@@ -131,43 +126,20 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
         /// </summary>
         public static string GetExcDescr(byte excCode)
         {
-            string descr = "[" + excCode.ToString("X2") + "] ";
-
-            switch (excCode)
-            {
-                case ExceptionCode.IllegalFunction:
-                    descr += "ILLEGAL FUNCTION";
-                    break;
-                case ExceptionCode.IllegalDataAddress:
-                    descr += "ILLEGAL DATA ADDRESS";
-                    break;
-                case ExceptionCode.IllegalDataValue:
-                    descr += "ILLEGAL DATA VALUE";
-                    break;
-                case ExceptionCode.SlaveDeviceFailure:
-                    descr += "SLAVE DEVICE FAILURE";
-                    break;
-                case ExceptionCode.Acknowledge:
-                    descr += "ACKNOWLEDGE";
-                    break;
-                case ExceptionCode.SlaveDeviceBusy:
-                    descr += "SLAVE DEVICE BUSY";
-                    break;
-                case ExceptionCode.MemoryParityError:
-                    descr += "MEMORY PARITY ERROR";
-                    break;
-                case ExceptionCode.GatewayPathUnavailable:
-                    descr += "GATEWAY PATH UNAVAILABLE";
-                    break;
-                case ExceptionCode.GatewayTargetFailed:
-                    descr += "GATEWAY TARGET DEVICE FAILED TO RESPOND";
-                    break;
-                default:
-                    descr += "Unknown";
-                    break;
-            }
-
-            return descr;
+            return "[" + excCode.ToString("X2") + "] " +
+                excCode switch
+                {
+                    ExceptionCode.IllegalFunction => "ILLEGAL FUNCTION",
+                    ExceptionCode.IllegalDataAddress => "ILLEGAL DATA ADDRESS",
+                    ExceptionCode.IllegalDataValue => "ILLEGAL DATA VALUE",
+                    ExceptionCode.SlaveDeviceFailure => "SLAVE DEVICE FAILURE",
+                    ExceptionCode.Acknowledge => "ACKNOWLEDGE",
+                    ExceptionCode.SlaveDeviceBusy => "SLAVE DEVICE BUSY",
+                    ExceptionCode.MemoryParityError => "MEMORY PARITY ERROR",
+                    ExceptionCode.GatewayPathUnavailable => "GATEWAY PATH UNAVAILABLE",
+                    ExceptionCode.GatewayTargetFailed => "GATEWAY TARGET DEVICE FAILED TO RESPOND",
+                    _ => "Unknown",
+                };
         }
 
         /// <summary>
@@ -251,19 +223,12 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
         /// </summary>
         public static int GetQuantity(ElemType elemType)
         {
-            switch (elemType)
+            return elemType switch
             {
-                case ElemType.ULong:
-                case ElemType.Long:
-                case ElemType.Double:
-                    return 4;
-                case ElemType.UInt:
-                case ElemType.Int:
-                case ElemType.Float:
-                    return 2;
-                default: // Undefined, Bool
-                    return 1;
-            }
+                ElemType.ULong or ElemType.Long or ElemType.Double => 4,
+                ElemType.UInt or ElemType.Int or ElemType.Float => 2,
+                _ => 1 // Undefined, Bool
+            };
         }
 
         /// <summary>
@@ -279,23 +244,14 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
         /// </summary>
         public static byte GetReadFuncCode(DataBlock dataBlock)
         {
-            switch (dataBlock)
+            return dataBlock switch
             {
-                case DataBlock.DiscreteInputs:
-                    return FunctionCode.ReadDiscreteInputs;
-
-                case DataBlock.Coils:
-                    return FunctionCode.ReadCoils;
-
-                case DataBlock.InputRegisters:
-                    return FunctionCode.ReadInputRegisters;
-
-                case DataBlock.HoldingRegisters:
-                    return FunctionCode.ReadHoldingRegisters;
-
-                default:
-                    return 0;
-            }
+                DataBlock.DiscreteInputs => FunctionCode.ReadDiscreteInputs,
+                DataBlock.Coils => FunctionCode.ReadCoils,
+                DataBlock.InputRegisters => FunctionCode.ReadInputRegisters,
+                DataBlock.HoldingRegisters => FunctionCode.ReadHoldingRegisters,
+                _ => 0
+            };
         }
 
         /// <summary>
@@ -303,17 +259,14 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
         /// </summary>
         public static byte GetWriteFuncCode(DataBlock dataBlock, bool multiple)
         {
-            switch (dataBlock)
+            return dataBlock switch
             {
-                case DataBlock.Coils:
-                    return multiple ? FunctionCode.WriteMultipleCoils : FunctionCode.WriteSingleCoil;
-
-                case DataBlock.HoldingRegisters:
-                    return multiple ? FunctionCode.WriteMultipleRegisters : FunctionCode.WriteSingleRegister;
-
-                default:
-                    return 0;
-            }
+                DataBlock.Coils => multiple ? FunctionCode.WriteMultipleCoils : FunctionCode.WriteSingleCoil,
+                DataBlock.HoldingRegisters => multiple 
+                    ? FunctionCode.WriteMultipleRegisters 
+                    : FunctionCode.WriteSingleRegister,
+                _ => 0
+            };
         }
 
         /// <summary>

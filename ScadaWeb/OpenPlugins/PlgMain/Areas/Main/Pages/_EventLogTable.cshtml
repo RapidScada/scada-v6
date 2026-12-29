@@ -1,41 +1,38 @@
-﻿@model PaginatedList<EventFormatted>
+﻿@model PaginatedList<EventPair>
 @{
-    dynamic dict = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLog.EventLogTable");
+    dynamic dict = Locale.GetDictionary(typeof(EventLogModel).FullName + ".EventLogTable");
+    var rowViewData = new ViewDataDictionary(ViewData) { ["Dict"] = dict };
 }
 
 @if (Model.Count > 0)
 {
-    <table id="tblMain" class="table table-striped table-hover">
+    <table id="tblEventLog" class="table table-striped table-hover text-nowrap">
         <thead>
             <tr>
-                <th><input id="chkSelectAll" class="form-check-input" type="checkbox" value=""></th>
+                <th><input id="chkSelectAll" class="form-check-input rs-table-select-all" type="checkbox" value=""></th>
                 <th>@dict.TimeCol</th>
                 <th>@dict.ObjCol</th>
                 <th>@dict.DevCol</th>
                 <th>@dict.CnlCol</th>
                 <th>@dict.DescrCol</th>
+                <th>@dict.StatCol</th>
                 <th>@dict.SevCol</th>
                 <th>@dict.AckCol</th>
+                <th>@dict.ActCol</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var ef in Model)
+            @foreach (var eventPair in Model)
             {
-                <tr event-id="0">
-                    <td><input class="form-check-input" type="checkbox" value=""></td>
-                    <td>@ef.Time</td>
-                    <td>@ef.Obj</td>
-                    <td>@ef.Dev</td>
-                    <td>@ef.Cnl</td>
-                    <td>@ef.Descr</td>
-                    <td>@ef.Sev</td>
-                    <td>@ef.Ack</td>
-                </tr>
+                <partial name="_EventLogRow" model="eventPair" view-data="rowViewData" />
             }
         </tbody>
     </table>
 
-    <pager id="pgrMain" asp-for="PageIndex" page-count="Model.PageCount"></pager>
+    <div class="d-flex gap-2">
+        <pager id="pgrEventLog" asp-for="PageIndex" page-count="Model.PageCount" />
+        <page-size id="psEventLog" asp-for="PageSize" />
+    </div>
 }
 else
 {

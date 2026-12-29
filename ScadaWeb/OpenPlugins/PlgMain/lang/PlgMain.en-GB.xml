@@ -20,7 +20,9 @@
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAck">
     <Phrase key="PageTitle">Event</Phrase>
     <Phrase key="EventNotFound">Event {0} not found.</Phrase>
-    <Phrase key="EventAcknowledged">Event acknowledged.</Phrase>
+    <Phrase key="NoRights">Insufficient rights to acknowledge the event.</Phrase>
+    <Phrase key="AckTip">Click the OK button to acknowledge the event.</Phrase>
+    <Phrase key="AckCompleted">Event acknowledged.</Phrase>
     <Phrase key="TimeRow">Date and Time:</Phrase>
     <Phrase key="ObjRow">Object:</Phrase>
     <Phrase key="DevRow">Device:</Phrase>
@@ -30,39 +32,61 @@
     <Phrase key="AckRow">Ack:</Phrase>
     <Phrase key="AckYes">Yes</Phrase>
     <Phrase key="AckNo">No</Phrase>
-    <Phrase key="AckTip">Click the OK button to acknowledge the event.</Phrase>
     <Phrase key="lblAckNote">Note</Phrase>
   </Dictionary>
-  <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLog">
+  <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventAckBulkModel">
+    <Phrase key="PageTitle">Acknowledge Events</Phrase>
+    <Phrase key="EventListNotFound">Event list not found in cache.</Phrase>
+    <Phrase key="NoRights">Insufficient rights to acknowledge some events.</Phrase>
+    <Phrase key="NoEvents">No events to acknowledge.</Phrase>
+    <Phrase key="AckTip">Click the OK button to acknowledge the events. Number of events: {0}</Phrase>
+    <Phrase key="AckCompleted">Acknowledged events: {0}</Phrase>
+    <Phrase key="lblAckNote">Note</Phrase>
+  </Dictionary>
+  <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLogModel">
     <Phrase key="PageTitle">Event Log</Phrase>
-    <Phrase key="optAllObjects">-- All objects --</Phrase>
-    <Phrase key="optAnySeverity">Any severity</Phrase>
-    <Phrase key="optAnyAck">Any ack status</Phrase>
-    <Phrase key="optUnack">Unacknowledged</Phrase>
-    <Phrase key="optAck">Acknowledged</Phrase>
+    <Phrase key="InvalidPeriod">The start date must be less than or equal to the end date.</Phrase>
+    <Phrase key="PeriodTooLong">The maximum period duration is {0} days.</Phrase>
+    <Phrase key="SeverityFormat">{0} or higher</Phrase>
+    <Phrase key="AllObjectsItem">All objects</Phrase>
+    <Phrase key="AnyStatusItem">Any status</Phrase>
+    <Phrase key="AnySeverityItem">Any severity</Phrase>
+    <Phrase key="AnyAckItem">Any ack status</Phrase>
+    <Phrase key="UnackItem">Unacknowledged</Phrase>
+    <Phrase key="AckItem">Acknowledged</Phrase>
     <Phrase key="btnAckSelected">Acknowledge</Phrase>
     <Phrase key="btnRefreshEvents">Refresh</Phrase>
     <Phrase key="btnExportEvents">Export</Phrase>
   </Dictionary>
-  <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLog.EventLogTable">
+  <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventLogModel.EventLogTable">
     <Phrase key="TimeCol">Date and Time</Phrase>
     <Phrase key="ObjCol">Object</Phrase>
     <Phrase key="DevCol">Device</Phrase>
     <Phrase key="CnlCol">Channel</Phrase>
     <Phrase key="DescrCol">Description</Phrase>
+    <Phrase key="StatCol">Status</Phrase>
     <Phrase key="SevCol">Severity</Phrase>
     <Phrase key="AckCol">Ack</Phrase>
+    <Phrase key="ActCol">Action</Phrase>
+    <Phrase key="AckItemBtn">Acknowledge</Phrase>
+    <Phrase key="ItemInfoBtn">Information</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.EventReport">
     <Phrase key="PageTitle">Event Report</Phrase>
-    <Phrase key="AllObjItem">-- All objects --</Phrase>
-    <Phrase key="AllAvailObjItem">-- All available objects --</Phrase>
-    <Phrase key="NotSpecifiedItem">-- Not specified --</Phrase>
+    <Phrase key="SeverityFormat">{0} or higher</Phrase>
+    <Phrase key="AllObjectsItem">All objects</Phrase>
+    <Phrase key="AnyStatusItem">Any status</Phrase>
+    <Phrase key="AnySeverityItem">Any severity</Phrase>
+    <Phrase key="AnyAckItem">Any ack status</Phrase>
+    <Phrase key="UnackItem">Unacknowledged</Phrase>
+    <Phrase key="AckItem">Acknowledged</Phrase>
     <Phrase key="lblStartTime">From</Phrase>
     <Phrase key="lblEndTime">To</Phrase>
     <Phrase key="lblArchive">Archive</Phrase>
     <Phrase key="lblObj">Object</Phrase>
+    <Phrase key="lblStatus">Status</Phrase>
     <Phrase key="lblSeverity">Severity</Phrase>
+    <Phrase key="lblAck">Acknowledgement</Phrase>
     <Phrase key="btnGenerateReport">Download Report</Phrase>
     <Phrase key="divWaitHint">Generating report. Please wait...</Phrase>
   </Dictionary>
@@ -78,6 +102,7 @@
     <Phrase key="spanAllEventsBtn">All Events</Phrase>
     <Phrase key="spanEventsByViewBtn">Events by View</Phrase>
     <Phrase key="spanPrintBtn_ToolTip">Export events</Phrase>
+    <Phrase key="aEventLogBtn_ToolTip">Go to event log</Phrase>
     <Phrase key="spanErrorBadge">Error</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Areas.Main.Pages.Events.Js">
@@ -127,17 +152,20 @@
     <Phrase key="ArcCaption">Archive:</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Report.Js">
-    <Phrase key="InvalidPeriod">Start date must be less or equal than end date.</Phrase>
-    <Phrase key="PeriodTooLong">The maximum period length is {0} days.</Phrase>
+    <Phrase key="InvalidPeriod">The start date must be less than or equal to the end date.</Phrase>
+    <Phrase key="PeriodTooLong">The maximum period duration is {0} days.</Phrase>
     <Phrase key="InvalidChannels">Invalid channel numbers.</Phrase>
-    <Phrase key="NoSeverity">No severity selected.</Phrase>
   </Dictionary>
   <Dictionary key="Scada.Web.Plugins.PlgMain.Report.EventReportBuilder">
     <Phrase key="GeneralTitleFormat">Events, {0} - {1}</Phrase>
     <Phrase key="TailTitleFormat">Last {0} events in {1} hours</Phrase>
     <Phrase key="ViewCaption">View:</Phrase>
     <Phrase key="ObjCaption">Objects:</Phrase>
+    <Phrase key="StatCaption">Status:</Phrase>
     <Phrase key="SevCaption">Severity:</Phrase>
+    <Phrase key="AckCaption">Ack:</Phrase>
+    <Phrase key="AckYes">Yes</Phrase>
+    <Phrase key="AckNo">No</Phrase>
     <Phrase key="TimeCol">Date and Time</Phrase>
     <Phrase key="ObjCol">Object</Phrase>
     <Phrase key="DevCol">Device</Phrase>

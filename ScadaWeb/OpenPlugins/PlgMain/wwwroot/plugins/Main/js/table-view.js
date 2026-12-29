@@ -21,7 +21,7 @@ class HistColMeta {
     }
 }
 
-// The variables below are set in TableView.cshtml
+// Set in *.cshtml
 var viewID = 0;
 var chartArgs = "";
 
@@ -31,13 +31,14 @@ const DEFAULT_CELL_COLOR = "Black";
 const NEXT_TIME_SYMBOL = "*";
 const UPDATE_HIST_DATA_OFFSET = 500; // ms
 
-var localDate = "";
-var timeRange = null;
-var serverTime = null;
-var cnlListID = 0;
-var arcWriteTime = 0;
-var curCells = []; // array of CellMeta
-var histCols = []; // array of HistColMeta
+const curCells = []; // array of CellMeta
+const histCols = []; // array of HistColMeta
+let localDate = "";
+let timeRange = null;
+let serverTime = null;
+let cnlListID = 0;
+let arcWriteTime = 0;
+let debounceTimeoutId = null;
 
 function prepare() {
     localDate = $("#localDate").val();
@@ -160,42 +161,62 @@ function setColVisibe() {
 }
 
 function initTooltips() {
-    $("[data-bs-toggle='tooltip']").each(function () {
-        return new bootstrap.Tooltip($(this)[0]);
+    $("#divToolbar [data-bs-toggle='tooltip']").each((index, element) => {
+        new bootstrap.Tooltip(element);
+    });
+
+    $(".item-icon [data-bs-toggle='tooltip']").each((index, element) => {
+        new bootstrap.Tooltip(element);
     });
 };
 
 function bindEvents() {
-    $(window).on("resize", function () {
+    $(window).on("resize", () => {
         updateLayout();
     });
 
-    $("#localDate").on("change", function () {
-        $("form:first").submit();
-    });
+    $("#localDate")
+        .on("input", () => {
+            clearTimeout(debounceTimeoutId);
+        })
+        .on("change", (event) => {
+            const input = event.currentTarget;
 
-    $("#selStartTime, #selEndTime").on("change", function () {
+            if (!input.value || !input.validity.valid) {
+                return; // input incomplete
+            }
+
+            if (ScadaUtils.getPlatform().isMobile) {
+                $("#frmTableView").submit();
+            } else {
+                debounceTimeoutId = setTimeout(
+                    () => $("#frmTableView").submit(),
+                    ScadaUtils.DEBOUNCE_MS);
+            }
+        });
+
+    $("#selStartTime, #selEndTime").on("change", () => {
         // update time range
         initTimeRange(true);
         setColVisibe();
     });
 
-    $("#spanPrintBtn").on("click", function () {
-        // generate Excel workbook
-        location = "../Print/PrintTableView?viewID=" + viewID +
+    $("#spanPrintBtn").on("click", () => {
+        // generate report
+        window.location = "../Print/PrintTableView?viewID=" + viewID +
             "&startTime=" + timeRange.startTime + "&endTime=" + timeRange.endTime;
     });
 
-    $(".item-link").on("click", function () {
+    $(".item-link").on("click", (event) => {
         // show chart
-        let cnlNum = $(this).closest(".row-item").attr("data-cnlnum");
+        let cnlNum = $(event.currentTarget).closest(".row-item").attr("data-cnlnum");
         let startDate = $("#localDate").val();
         viewHub.features.chart.show(cnlNum, startDate, chartArgs);
     });
 
-    $(".item-cmd").on("click", function () {
+    $(".item-cmd").on("click", (event) => {
         // show command dialog
-        let cnlNum = $(this).closest(".row-item").attr("data-cnlnum");
+        let cnlNum = $(event.currentTarget).closest(".row-item").attr("data-cnlnum");
         viewHub.features.command.show(cnlNum);
     });
 }
@@ -208,11 +229,11 @@ function updateLayout() {
 };
 
 function showLoadingBadge() {
-    $("#spanLoadingBadge").removeClass("hidden");
+    $("#spanLoadingBadge").prop("hidden", false);
 }
 
 function hideLoadingBadge() {
-    $("#spanLoadingBadge").addClass("hidden");
+    $("#spanLoadingBadge").prop("hidden", true);
 }
 
 function startUpdatingCurData() {
@@ -375,7 +396,7 @@ function displayCell(cellMeta, record, opt_subrecords) {
     }
 }
 
-$(document).ready(function () {
+$(() => {
     if ($("#frmTableView").length > 0) {
         prepare();
     } else {

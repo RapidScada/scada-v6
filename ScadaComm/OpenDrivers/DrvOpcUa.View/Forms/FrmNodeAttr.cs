@@ -42,14 +42,14 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Reads available attributes from OPC server.
         /// </summary>
-        private void ReadAttributes()
+        private async Task ReadAttributesAsync()
         {
             try
             {
                 // request attributes
                 ReadValueIdCollection nodesToRead = [];
 
-                foreach (uint attributeId in Attributes.GetIdentifiers())
+                foreach (uint attributeId in Attributes.Identifiers)
                 {
                     nodesToRead.Add(new ReadValueId
                     {
@@ -58,22 +58,22 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                     });
                 }
 
-                opcSession.Read(null, 0, TimestampsToReturn.Neither, nodesToRead,
-                    out DataValueCollection results, out DiagnosticInfoCollection diagnosticInfos);
-                ClientBase.ValidateResponse(results, nodesToRead);
-                ClientBase.ValidateDiagnosticInfos(diagnosticInfos, nodesToRead);
+                ReadResponse response = await opcSession.ReadAsync(null, 0, TimestampsToReturn.Neither,
+                    nodesToRead, CancellationToken.None);
+                ClientBase.ValidateResponse(response.Results, nodesToRead);
+                ClientBase.ValidateDiagnosticInfos(response.DiagnosticInfos, nodesToRead);
 
                 // display attributes
                 for (int i = 0; i < nodesToRead.Count; i++)
                 {
                     ReadValueId readValueId = nodesToRead[i];
-                    DataValue dataValue = results[i];
+                    DataValue dataValue = response.Results[i];
 
                     if (dataValue.StatusCode != StatusCodes.BadAttributeIdInvalid)
                     {
                         listView.Items.Add(new ListViewItem([
                             Attributes.GetBrowseName(readValueId.AttributeId),
-                            FormatAttribute(readValueId.AttributeId, dataValue.Value)
+                            await FormatAttributeAsync(readValueId.AttributeId, dataValue.Value)
                         ]));
                     }
                 }
@@ -87,7 +87,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
         /// <summary>
         /// Formats the attribute value.
         /// </summary>
-        private string FormatAttribute(uint attributeId, object value)
+        private async Task<string> FormatAttributeAsync(uint attributeId, object value)
         {
             switch (attributeId)
             {
@@ -99,7 +99,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
                 case Attributes.DataType:
                     if (value is NodeId dataTypeId)
                     {
-                        INode dataType = opcSession.NodeCache.Find(dataTypeId);
+                        INode dataType = await opcSession.NodeCache.FindAsync(dataTypeId);
                         if (dataType != null)
                             return dataType.DisplayName.Text;
                     }
@@ -184,7 +184,7 @@ namespace Scada.Comm.Drivers.DrvOpcUa.View.Forms
 
         private async void FrmNodeAttr_Shown(object sender, EventArgs e)
         {
-            await Task.Run(ReadAttributes);
+            await ReadAttributesAsync();
         }
 
         private void cmsAttr_Opening(object sender, CancelEventArgs e)

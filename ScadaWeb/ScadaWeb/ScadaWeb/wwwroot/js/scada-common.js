@@ -15,6 +15,10 @@ class ScadaUtils {
     static ERROR_DISPLAY_DURATION = 7000;
     // Specifies how long a button is locked after click, ms.
     static BUTTON_LOCK_DURATION = 3000;
+    // Wait for input while editing, before submit, ms.
+    static DEBOUNCE_MS = 1000;
+    // Delay before displaying the loading state, ms.
+    static LOADING_DELAY_MS = 500;
 
     // Checks if a browser window is small sized, such as a mobile device.
     static get isSmallScreen() {
@@ -39,7 +43,34 @@ class ScadaUtils {
 
     // Detects if iOS is used.
     static get iOS() {
-        return /iPad|iPhone|iPod/.test(navigator.platform);
+        const ua = navigator.userAgent || "";
+        const platform = navigator.platform || "";
+        return /iPhone|iPad|iPod/.test(platform) ||
+            /iPhone|iPad|iPod/.test(ua) ||
+            platform === 'MacIntel' && navigator.maxTouchPoints > 1; // iPadOS 13+
+    }
+
+    // Gets a summary about the mobile platform being used.
+    static getPlatform() {
+        const ua = navigator.userAgent || "";
+        const uaData = navigator.userAgentData;
+        const platform = navigator.platform || "";
+
+        const isIOS =
+            /iPhone|iPad|iPod/.test(platform) ||
+            /iPhone|iPad|iPod/.test(ua) ||
+            (platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPadOS 13+
+
+        const isAndroid =
+            uaData?.platform === "Android" || /Android/.test(ua);
+
+        const isMobile =
+            isIOS ||
+            isAndroid ||
+            Boolean(uaData?.mobile) ||
+            /Mobile|Opera Mini|IEMobile/.test(ua);
+
+        return { isIOS, isAndroid, isMobile };
     }
 
     // Gets the current time string for logging.
@@ -397,10 +428,10 @@ class EventAckFeatureBase {
     }
 
     // Shows an event acknowledgement dialog.
-    // eventID specifies the event to display and acknowledge,
+    // eventIds specifies one or more events to display and acknowledge,
     // args is a string or an object containing arbitrary arguments,
     // opt_callback is a function (result), where result can be true or false.
-    show(eventID, args, opt_callback) {
+    show(eventIds, args, opt_callback) {
         alert(ScadaUtils.isRussian(appEnv.locale) ?
             "Ни один плагин не реализует функцию квитирования." :
             "No plugin implements the acknowledgement feature.");

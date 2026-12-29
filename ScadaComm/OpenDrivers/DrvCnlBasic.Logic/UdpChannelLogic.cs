@@ -6,10 +6,8 @@ using Scada.Comm.Config;
 using Scada.Comm.Devices;
 using Scada.Comm.Lang;
 using Scada.Lang;
-using System;
 using System.Net;
 using System.Net.Sockets;
-using System.Threading;
 
 namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
 {
@@ -80,7 +78,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
             {
                 try
                 {
-                    IPEndPoint remoteEP = new IPEndPoint(IPAddress.Any, 0);
+                    IPEndPoint remoteEP = new(IPAddress.Any, 0);
                     buf = slaveConn.UdpClient.EndReceive(ar, ref remoteEP);
                     slaveConn.RemoteAddress = remoteEP.Address.ToString();
                     slaveConn.RemotePort = remoteEP.Port;

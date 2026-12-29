@@ -19,6 +19,18 @@ namespace Scada.Web.Plugins.PlgMain.Report
     public class EventReportBuilder : ReportBuilder
     {
         /// <summary>
+        /// Contains the worksheet rows that display filters.
+        /// </summary>
+        private class FilterRows
+        {
+            public Row ViewFilterRow { get; set; }
+            public Row ObjFilterRow { get; set; }
+            public Row StatFilterRow { get; set; }
+            public Row SevFilterRow { get; set; }
+            public Row AckFilterRow { get; set; }
+        }
+
+        /// <summary>
         /// The workbook template file name.
         /// </summary>
         private const string TemplateFileName = "EventTemplate.xml";
@@ -29,14 +41,12 @@ namespace Scada.Web.Plugins.PlgMain.Report
 
         private readonly string templateFilePath;
         private readonly WorkbookRenderer renderer;
+        private readonly FilterRows filterRows;
         private readonly dynamic reportDict;
         private readonly dynamic dict;
 
         private EventReportArgs reportArgs;
         private Archive archiveEntity;
-        private Row viewFilterRow;
-        private Row objFilterRow;
-        private Row sevFilterRow;
         private Row eventRowTemplate;
         private EventFormatted currentEventF;
 
@@ -52,14 +62,12 @@ namespace Scada.Web.Plugins.PlgMain.Report
             renderer.BeforeProcessing += Renderer_BeforeProcessing;
             renderer.AfterProcessing += Renderer_AfterProcessing;
             renderer.DirectiveFound += Renderer_DirectiveFound;
+            filterRows = new FilterRows();
             reportDict = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Report");
             dict = Locale.GetDictionary("Scada.Web.Plugins.PlgMain.Report.EventReportBuilder");
 
             reportArgs = null;
             archiveEntity = null;
-            viewFilterRow = null;
-            objFilterRow = null;
-            sevFilterRow = null;
             eventRowTemplate = null;
             currentEventF = null;
         }
@@ -108,15 +116,46 @@ namespace Scada.Web.Plugins.PlgMain.Report
             }
 
             if (reportArgs.FilterByView)
+            {
                 dataFilter.AddCondition("CnlNum", FilterOperator.In, reportArgs.View.CnlNumList);
+            }
+            else
+            {
+                if (reportArgs.ObjNums != null)
+                {
+                    dataFilter.AddCondition("ObjNum", FilterOperator.In, reportArgs.ObjNums);
+                }
 
-            if (reportArgs.FilterByObj)
-                dataFilter.AddCondition("ObjNum", FilterOperator.In, reportArgs.ObjNums);
+                if (reportArgs.CnlStat.HasValue)
+                {
+                    dataFilter.AddCondition("CnlStat", FilterOperator.Equals, reportArgs.CnlStat.Value);
+                }
 
-            if (reportArgs.FilterBySeverity)
-                dataFilter.AddCondition("Severity", FilterOperator.In, reportArgs.Severities);
+                if (reportArgs.SeveritySpecified)
+                {
+                    dataFilter.AddCondition("Severity", FilterOperator.Between, 
+                        [reportArgs.MinSeverity.Value, reportArgs.MaxSeverity.Value]);
+                }
+
+                if (reportArgs.Ack.HasValue)
+                {
+                    dataFilter.AddCondition("Ack", FilterOperator.Equals, reportArgs.Ack.Value);
+                }
+            }
 
             return dataFilter;
+        }
+
+        /// <summary>
+        /// Hides the unused filter rows.
+        /// </summary>
+        private void HideFilterRows()
+        {
+            filterRows.ViewFilterRow?.Hidden = !reportArgs.FilterByView;
+            filterRows.ObjFilterRow?.Hidden = reportArgs.ObjNums == null;
+            filterRows.StatFilterRow?.Hidden = reportArgs.CnlStat == null;
+            filterRows.SevFilterRow?.Hidden = !reportArgs.SeveritySpecified;
+            filterRows.AckFilterRow?.Hidden = reportArgs.Ack == null;
         }
 
 
@@ -164,15 +203,7 @@ namespace Scada.Web.Plugins.PlgMain.Report
                 eventTable.RemoveRow(eventRowTemplate);
                 eventTable.RemoveUnwantedAttrs();
                 eventTable.ParentWorksheet.Name = dict.WorksheetName;
-
-                if (viewFilterRow != null && !reportArgs.FilterByView)
-                    viewFilterRow.Hidden = true;
-
-                if (objFilterRow != null && !reportArgs.FilterByObj)
-                    objFilterRow.Hidden = true;
-
-                if (sevFilterRow != null && !reportArgs.FilterBySeverity)
-                    sevFilterRow.Hidden = true;
+                HideFilterRows();
 
                 foreach (Event ev in events)
                 {
@@ -209,24 +240,38 @@ namespace Scada.Web.Plugins.PlgMain.Report
                 else if (e.DirectiveValue == "ViewCaption")
                 {
                     cellText = dict.ViewCaption;
-                    viewFilterRow = e.Cell.ParentRow;
+                    filterRows.ViewFilterRow = e.Cell.ParentRow;
                 }
                 else if (e.DirectiveValue == "ObjCaption")
                 {
                     cellText = dict.ObjCaption;
-                    objFilterRow = e.Cell.ParentRow;
+                    filterRows.ObjFilterRow = e.Cell.ParentRow;
+                }
+                else if (e.DirectiveValue == "StatCaption")
+                {
+                    cellText = dict.StatCaption;
+                    filterRows.StatFilterRow = e.Cell.ParentRow;
                 }
                 else if (e.DirectiveValue == "SevCaption")
                 {
                     cellText = dict.SevCaption;
-                    sevFilterRow = e.Cell.ParentRow;
+                    filterRows.SevFilterRow = e.Cell.ParentRow;
+                }
+                else if (e.DirectiveValue == "AckCaption")
+                {
+                    cellText = dict.AckCaption;
+                    filterRows.AckFilterRow = e.Cell.ParentRow;
                 }
                 else if (e.DirectiveValue == "ViewFilter")
                     cellText = reportArgs.FilterByView ? reportArgs.View.Title : "";
                 else if (e.DirectiveValue == "ObjFilter")
-                    cellText = reportArgs.FilterByObj ? reportArgs.ObjNums.ToRangeString() : "";
+                    cellText = reportArgs.ObjNums?.ToRangeString() ?? "";
+                else if (e.DirectiveValue == "StatFilter")
+                    cellText = reportArgs.CnlStat?.ToString() ?? "";
                 else if (e.DirectiveValue == "SevFilter")
-                    cellText = reportArgs.FilterBySeverity ? reportArgs.Severities.ToRangeString() : "";
+                    cellText = reportArgs.SeveritySpecified ? $"{reportArgs.MinSeverity}-{reportArgs.MaxSeverity}" : "";
+                else if (e.DirectiveValue == "AckFilter")
+                    cellText = reportArgs.Ack.HasValue ? (reportArgs.Ack.Value ? dict.AckYes : dict.AckNo) : "";
                 else if (e.DirectiveValue == "TimeCol")
                     cellText = dict.TimeCol;
                 else if (e.DirectiveValue == "ObjCol")

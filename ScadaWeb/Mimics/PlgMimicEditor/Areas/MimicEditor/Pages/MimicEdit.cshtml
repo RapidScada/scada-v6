@@ -21,13 +21,13 @@
 }
 
 @section Scripts {
-    <script type="importmap">
+    <!script type="importmap">
         {
             "imports": {
-              "lib/": "./../../../plugins/MimicEditor/lib/"
+              "lib/": "@Url.Content("~/plugins/MimicEditor/lib/")"
             }
         }
-    </script>
+    </!script>
     <script type="module">
         import { Pane as Tweakpane } from "lib/tweakpane/tweakpane-4.0.5.min.js";
         import * as TweakpaneEssentialsPlugin from "lib/tweakpane/tweakpane-plugin-essentials-0.2.1.min.js";

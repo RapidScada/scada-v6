@@ -106,19 +106,12 @@ namespace Scada.Comm.Drivers.DrvModbus.Logic
         /// </summary>
         protected void ChooseRequestMethod()
         {
-            switch (TransMode)
+            DoRequest = TransMode switch
             {
-                case TransMode.RTU:
-                    DoRequest = RtuRequest;
-                    break;
-
-                case TransMode.ASCII:
-                    DoRequest = AsciiRequest;
-                    break;
-                default: // TransMode.TCP
-                    DoRequest = TcpRequest;
-                    break;
-            }
+                TransMode.RTU => RtuRequest,
+                TransMode.ASCII => AsciiRequest,
+                _ => TcpRequest // TransMode.TCP
+            };
         }
 
         /// <summary>

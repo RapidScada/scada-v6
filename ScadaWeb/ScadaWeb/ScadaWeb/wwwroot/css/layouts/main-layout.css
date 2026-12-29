@@ -148,6 +148,24 @@ body:not(.header-visible) .notif-panel .notif-toolbar {
   color: #ced4da;
 }
 
+.rs-table-form .rs-table-wrapper {
+  position: relative;
+}
+.rs-table-form .rs-table-loading {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.rs-table-form .rs-table-spinner {
+  position: absolute;
+  inset: 0;
+}
+.rs-table-form .rs-table-dropdown-button {
+  --bs-btn-padding-x: 1rem;
+  --bs-btn-padding-y: 0.25rem;
+  margin-top: -0.75rem;
+  margin-bottom: -0.5rem;
+}
+
 .tree-view .node {
   cursor: pointer;
   display: table;
@@ -286,7 +304,6 @@ body:not(.full-screen) #Main_spanExitFullscreenBtn {
   display: inline-block;
   top: 1px;
   margin-left: 10px;
-  font-family: "Open Sans", sans-serif;
   font-size: 17px;
   white-space: nowrap;
 }

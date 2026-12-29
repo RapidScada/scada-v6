@@ -223,6 +223,16 @@ class ModalManager extends ModalBase {
             .find(".modal-footer button[data-rs-value='" + buttonValue + "']");
     }
 
+    // Shows the loading state for the modal dialog.
+    static _showLoading(modalElem) {
+        modalElem.addClass("rs-modal-loading");
+    }
+
+    // Hides the loading state for the modal dialog.
+    static _hideLoading(modalElem) {
+        modalElem.removeClass("rs-modal-loading");
+    }
+
     // Determines if the specified window is a modal dialog.
     isModal(wnd) {
         return $(wnd.frameElement).closest(".modal").length > 0;
@@ -305,6 +315,7 @@ class ModalManager extends ModalBase {
 
                 // submit the modal
                 if ($(this).hasClass("rs-btn-submit")) {
+                    ModalManager._showLoading(modalElem);
                     ModalManager._submitModal(frameWnd, buttonValue);
                 }
             }
@@ -313,6 +324,7 @@ class ModalManager extends ModalBase {
         // load the frame
         modalFrame
             .on("load", function () {
+                ModalManager._hideLoading(modalElem);
                 let frameWnd = ModalManager._getModalWnd(modalElem);
 
                 if (ScadaUtils.checkAccessToFrame(frameWnd, true)) {

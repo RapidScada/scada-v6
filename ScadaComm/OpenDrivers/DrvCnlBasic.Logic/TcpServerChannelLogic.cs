@@ -6,12 +6,9 @@ using Scada.Comm.Config;
 using Scada.Comm.Devices;
 using Scada.Comm.Lang;
 using Scada.Lang;
-using System;
-using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
 
 namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
 {
@@ -47,7 +44,7 @@ namespace Scada.Comm.Drivers.DrvCnlBasic.Logic
             options = new TcpServerChannelOptions(channelConfig.CustomOptions);
             requestArgs = new IncomingRequestArgs();
             inBuf = new byte[InBufferLenght];
-            connList = new List<TcpConnection>();
+            connList = [];
 
             tcpListener = null;
             currentConn = null;

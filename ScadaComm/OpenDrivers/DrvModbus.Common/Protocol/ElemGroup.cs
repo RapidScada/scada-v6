@@ -1,9 +1,6 @@
 ﻿// Copyright (c) Rapid Software LLC. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
-using System;
-using System.Collections.Generic;
-
 namespace Scada.Comm.Drivers.DrvModbus.Protocol
 {
     /// <summary>
@@ -22,7 +19,7 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
             : base(dataBlock)
         {
             reqDescr = "";
-            Elems = new List<Elem>();
+            Elems = [];
             ElemData = null;
             StartTagIdx = -1;
 
@@ -196,29 +193,19 @@ namespace Scada.Comm.Drivers.DrvModbus.Protocol
             }
 
             // calculate value
-            switch (elem.ElemType)
+            return elem.ElemType switch
             {
-                case ElemType.UShort:
-                    return BitConverter.ToUInt16(buf, 0);
-                case ElemType.Short:
-                    return BitConverter.ToInt16(buf, 0);
-                case ElemType.UInt:
-                    return BitConverter.ToUInt32(buf, 0);
-                case ElemType.Int:
-                    return BitConverter.ToInt32(buf, 0);
-                case ElemType.ULong: // possible data loss
-                    return BitConverter.ToUInt64(buf, 0);
-                case ElemType.Long:  // possible data loss
-                    return BitConverter.ToInt64(buf, 0);
-                case ElemType.Float:
-                    return BitConverter.ToSingle(buf, 0);
-                case ElemType.Double:
-                    return BitConverter.ToDouble(buf, 0);
-                case ElemType.Bool:
-                    return buf[0] > 0 ? 1.0 : 0.0;
-                default:
-                    return 0.0;
-            }
+                ElemType.UShort => BitConverter.ToUInt16(buf, 0),
+                ElemType.Short => BitConverter.ToInt16(buf, 0),
+                ElemType.UInt => BitConverter.ToUInt32(buf, 0),
+                ElemType.Int => BitConverter.ToInt32(buf, 0),
+                ElemType.ULong => BitConverter.ToUInt64(buf, 0), // possible data loss
+                ElemType.Long => BitConverter.ToInt64(buf, 0),   // possible data loss
+                ElemType.Float => (double)BitConverter.ToSingle(buf, 0),
+                ElemType.Double => BitConverter.ToDouble(buf, 0),
+                ElemType.Bool => buf[0] > 0 ? 1.0 : 0.0,
+                _ => 0.0
+            };
         }
     }
 }

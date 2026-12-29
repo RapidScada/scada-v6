@@ -85,11 +85,9 @@ namespace Scada.Web.Plugins.PlgMain
         /// </summary>
         public override List<MenuItem> GetUserMenuItems(User user, UserRights userRights)
         {
-            return [new MenuItem
-            {
-                Text = PluginPhrases.EventLogMenuItem,
-                Url = "~/Main/EventLog",
-            }];
+            return pluginContext.Options.ShowEventLog
+                ? [new MenuItem { Text = PluginPhrases.EventLogMenuItem, Url = "~/Main/EventLog" }]
+                : null;
         }
 
         /// <summary>

@@ -4,7 +4,7 @@
   "libraries": [
     {
       "provider": "unpkg",
-      "library": "bootstrap@5.3.7",
+      "library": "bootstrap@5.3.9",
       "destination": "wwwroot/lib/bootstrap/",
       "files": [
         "dist/css/bootstrap-grid.css",
@@ -58,8 +58,37 @@
       ]
     },
     {
+      "provider": "cdnjs",
+      "library": "FileSaver.js@2.0.5",
+      "destination": "wwwroot/lib/filesaverjs"
+    },
+    {
+      "provider": "cdnjs",
+      "library": "font-awesome@7.3.1",
+      "destination": "wwwroot/lib/font-awesome/",
+      "files": [
+        "css/all.min.css",
+        "css/all.css",
+        "webfonts/fa-brands-400.woff2",
+        "webfonts/fa-regular-400.woff2",
+        "webfonts/fa-solid-900.woff2",
+        "webfonts/fa-v4compatibility.woff2"
+      ]
+    },
+    {
       "provider": "unpkg",
-      "library": "jquery@3.7.1",
+      "library": "hammerjs@2.0.10",
+      "destination": "wwwroot/lib/hammerjs/",
+      "files": [
+        "hammer.js",
+        "hammer.min.js",
+        "hammer.min.js.map",
+        "LICENSE.md"
+      ]
+    },
+    {
+      "provider": "unpkg",
+      "library": "jquery@4.1.0",
       "destination": "wwwroot/lib/jquery/",
       "files": [
         "LICENSE.txt",
@@ -69,49 +98,27 @@
       ]
     },
     {
-      "provider": "cdnjs",
-      "library": "font-awesome@6.7.2",
-      "destination": "wwwroot/lib/font-awesome/",
-      "files": [
-        "css/all.css",
-        "css/all.min.css",
-        "webfonts/fa-brands-400.ttf",
-        "webfonts/fa-brands-400.woff2",
-        "webfonts/fa-regular-400.ttf",
-        "webfonts/fa-regular-400.woff2",
-        "webfonts/fa-solid-900.ttf",
-        "webfonts/fa-solid-900.woff2",
-        "webfonts/fa-v4compatibility.ttf",
-        "webfonts/fa-v4compatibility.woff2"
-      ]
-    },
-    {
       "provider": "unpkg",
-      "library": "pdfmake@0.2.20",
+      "library": "pdfmake@0.3.16",
       "destination": "wwwroot/lib/pdfmake/",
       "files": [
         "LICENSE",
-        "build/pdfmake.js",
-        "build/pdfmake.js.map",
-        "build/pdfmake.min.js",
+        "build/vfs_fonts.js",
         "build/pdfmake.min.js.map",
-        "build/vfs_fonts.js"
+        "build/pdfmake.min.js",
+        "build/pdfmake.js.map",
+        "build/pdfmake.js",
+        "build/fonts/Roboto/Roboto-Italic.ttf",
+        "build/fonts/Roboto/Roboto-Medium.ttf",
+        "build/fonts/Roboto/Roboto-MediumItalic.ttf",
+        "build/fonts/Roboto/Roboto-Regular.ttf",
+        "build/fonts/Roboto.js",
+        "build/standard-fonts/Courier.js",
+        "build/standard-fonts/Helvetica.js",
+        "build/standard-fonts/Symbol.js",
+        "build/standard-fonts/Times.js",
+        "build/standard-fonts/ZapfDingbats.js"
       ]
-    },
-    {
-      "provider": "unpkg",
-      "library": "hammerjs@2.0.8",
-      "destination": "wwwroot/lib/hammerjs/",
-      "files": [
-        "hammer.min.js",
-        "hammer.js",
-        "hammer.min.js.map"
-      ]
-    },
-    {
-      "provider": "cdnjs",
-      "library": "FileSaver.js@2.0.5",
-      "destination": "wwwroot/lib/filesaverjs"
     }
   ]
 }

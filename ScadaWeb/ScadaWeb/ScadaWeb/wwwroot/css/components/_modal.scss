@@ -1,4 +1,6 @@
-﻿.rs-modal-overlay {
+﻿@import '../_mixins';
+
+.rs-modal-overlay {
     position: fixed;
     left: 0;
     top: 0;
@@ -14,6 +16,16 @@
     border: none;
     display: inline-block;
     overflow: hidden;
+}
+
+.rs-modal-loading {
+    .modal-body {
+        @include component-loading;
+    }
+
+    .modal-footer {
+        @include component-loading;
+    }
 }
 
 .modal-footer {

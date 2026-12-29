@@ -1,7 +1,7 @@
 Build with Visual Studio
 ------------------------
 
-1. Download and install Microsoft Visual Studio 2022. Visual Studio Community is OK.
+1. Download and install Microsoft Visual Studio 2026. Visual Studio Community is OK.
 
 2. Download the source code of Rapid SCADA from the repository:
    https://github.com/RapidScada/scada-v6

@@ -1,0 +1,35 @@
+﻿@page
+@model EventAckBulkModel
+@{
+    Layout = "_BasicLayout";
+    dynamic dict = Model.Dict;
+    ViewBag.Title = dict.PageTitle;
+    ViewBag.BodyCssClass = "modal-page";
+}
+
+@section Scripts {
+    <script src="~/js/components/modal.js" asp-append-version="true"></script>
+    <script src="~/plugins/Main/js/event-ack-bulk.js" asp-append-version="true"></script>
+    <script>
+        ackAllowed = @Model.AckAllowed.ToLowerString();
+        closeModal = @Model.CloseModal.ToLowerString();
+    </script>
+}
+
+<partial name="_FormMessages" model="Model.Messages" />
+
+<form method="post">
+    @foreach (var eventId in Model.EventIds)
+    {
+        <input type="hidden" name="@nameof(Model.EventIds)" value="@eventId" />
+    }
+
+    @if (Model.AckAllowed)
+    {
+        <div class="mb-3">
+            <label id="lblAckNote" for="txtAckNode" class="form-label d-block">@dict.lblAckNote</label>
+            <textarea id="txtAckNode" class="form-control" rows="2" maxlength="200" asp-for="AckNote"
+                disabled="@(!Model.AckAllowed)" readonly="@(!Model.AckAllowed)" autofocus="@Model.AckAllowed"></textarea>
+        </div>
+    }
+</form>
