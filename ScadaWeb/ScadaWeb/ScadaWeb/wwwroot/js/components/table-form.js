@@ -350,8 +350,8 @@ class TableFormAsync extends TableFormBase {
         return $("input[name='__RequestVerificationToken']").val();
     }
 
-    _getItemId(rowElem) {
-        return $(rowElem).closest("tr").data("item-id");
+    _getItemId(clickedElem) {
+        return $(clickedElem).closest("tr").data("item-id");
     }
 
     _showModal(url, opt_options, opt_callback) {
