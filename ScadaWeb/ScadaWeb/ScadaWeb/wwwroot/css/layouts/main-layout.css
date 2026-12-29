@@ -16,15 +16,9 @@
   overflow: hidden;
 }
 
-.rs-modal-loading .modal-body {
-  opacity: 0.5;
-  pointer-events: none;
+.modal-footer:empty {
+  display: none;
 }
-.rs-modal-loading .modal-footer {
-  opacity: 0.5;
-  pointer-events: none;
-}
-
 .modal-footer .btn {
   min-width: 75px;
 }
