@@ -63,17 +63,6 @@
       "destination": "wwwroot/lib/filesaverjs"
     },
     {
-      "provider": "unpkg",
-      "library": "jquery@4.1.0",
-      "destination": "wwwroot/lib/jquery/",
-      "files": [
-        "LICENSE.txt",
-        "dist/jquery.js",
-        "dist/jquery.min.js",
-        "dist/jquery.min.map"
-      ]
-    },
-    {
       "provider": "cdnjs",
       "library": "font-awesome@7.3.1",
       "destination": "wwwroot/lib/font-awesome/",
@@ -95,6 +84,17 @@
         "hammer.min.js",
         "hammer.min.js.map",
         "LICENSE.md"
+      ]
+    },
+    {
+      "provider": "unpkg",
+      "library": "jquery@4.1.0",
+      "destination": "wwwroot/lib/jquery/",
+      "files": [
+        "LICENSE.txt",
+        "dist/jquery.js",
+        "dist/jquery.min.js",
+        "dist/jquery.min.map"
       ]
     },
     {
