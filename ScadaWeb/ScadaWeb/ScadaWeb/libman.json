@@ -59,7 +59,7 @@
     },
     {
       "provider": "unpkg",
-      "library": "jquery@3.8.0",
+      "library": "jquery@4.1.0",
       "destination": "wwwroot/lib/jquery/",
       "files": [
         "LICENSE.txt",
