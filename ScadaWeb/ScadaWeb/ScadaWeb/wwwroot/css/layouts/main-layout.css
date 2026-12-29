@@ -310,7 +310,6 @@ body:not(.full-screen) #Main_spanExitFullscreenBtn {
   display: inline-block;
   top: 1px;
   margin-left: 10px;
-  font-family: "Open Sans", sans-serif;
   font-size: 17px;
   white-space: nowrap;
 }
